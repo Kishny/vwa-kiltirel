@@ -1,3 +1,5 @@
+import { isRole, type Role } from "@/lib/permissions";
+
 const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET;
 
 if (!SESSION_SECRET) {
@@ -6,7 +8,9 @@ if (!SESSION_SECRET) {
 
 type SessionPayload = {
   email: string;
-  role: "admin";
+  role: Role;
+  /** Identifiant du compte AdminUser ; absent pour l'admin défini par env. */
+  uid?: string;
   exp: number;
 };
 
@@ -30,13 +34,23 @@ async function getHmacKey() {
   );
 }
 
+/**
+ * Signe une session.
+ *
+ * La signature historique `signAdminSession(email, expiresInSeconds)` est
+ * conservée : sans troisième argument, la session reçoit le rôle technique
+ * "admin", exactement comme avant l'introduction des rôles. Les sessions
+ * déjà émises restent donc valides.
+ */
 export async function signAdminSession(
   email: string,
-  expiresInSeconds = 60 * 60 * 8
+  expiresInSeconds = 60 * 60 * 8,
+  options: { role?: Role; uid?: string } = {}
 ) {
   const payload: SessionPayload = {
     email,
-    role: "admin",
+    role: options.role ?? "admin",
+    ...(options.uid ? { uid: options.uid } : {}),
     exp: Math.floor(Date.now() / 1000) + expiresInSeconds,
   };
 
@@ -74,7 +88,10 @@ export async function verifyAdminSession(token: string | undefined | null) {
 
     const payload = JSON.parse(fromBase64Url(encoded)) as SessionPayload;
 
-    if (!payload?.email || payload.role !== "admin") return null;
+    if (!payload?.email) return null;
+    // Un rôle inconnu refuse la session plutôt que de lui accorder
+    // un accès par défaut.
+    if (!isRole(payload.role)) return null;
     if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) return null;
 
     return payload;
@@ -82,3 +99,7 @@ export async function verifyAdminSession(token: string | undefined | null) {
     return null;
   }
 }
+
+export type AdminSession = NonNullable<
+  Awaited<ReturnType<typeof verifyAdminSession>>
+>;

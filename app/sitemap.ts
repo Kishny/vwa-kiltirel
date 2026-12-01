@@ -31,6 +31,7 @@ const staticRoutes: StaticRoute[] = [
   { path: "/association", priority: 0.8, changeFrequency: "monthly" },
   { path: "/mediatheque", priority: 0.7, changeFrequency: "monthly" },
   { path: "/devenir-membre", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/partenaires-mecenes", priority: 0.7, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.6, changeFrequency: "monthly" },
   { path: "/don", priority: 0.6, changeFrequency: "monthly" },
   { path: "/aide", priority: 0.5, changeFrequency: "monthly" },

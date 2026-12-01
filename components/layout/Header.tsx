@@ -47,6 +47,7 @@ const navLinks = [
   { href: "/evenements", label: "Événements" },
   { href: "/mediatheque", label: "Médiathèque" },
   { href: "/actualites", label: "Actualités" },
+  { href: "/partenaires-mecenes", label: "Partenaires" },
   { href: "/contact", label: "Contact" },
 ];
 

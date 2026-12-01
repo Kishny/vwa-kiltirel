@@ -9,6 +9,7 @@ import {
   ClipboardDocumentListIcon,
   EnvelopeIcon,
   SparklesIcon,
+  HandRaisedIcon,
 } from "@heroicons/react/24/outline";
 
 type AdminLayoutProps = {
@@ -33,6 +34,12 @@ const navItems = [
     label: "Newsletter",
     icon: EnvelopeIcon,
     description: "Abonnés & diffusion",
+  },
+  {
+    href: "/admin/partenariats",
+    label: "Partenaires & Mécènes",
+    icon: HandRaisedIcon,
+    description: "Demandes, partenaires & contributions",
   },
 ];
 

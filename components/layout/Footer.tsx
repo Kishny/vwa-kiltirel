@@ -28,6 +28,7 @@ export default function Footer() {
         { label: "Événements", href: "/evenements" },
         { label: "Devenir membre", href: "/devenir-membre" },
         { label: "Faire un don", href: "/don" },
+        { label: "Partenaires & Mécènes", href: "/partenaires-mecenes" },
         { label: "Médiathèque", href: "/mediatheque" },
         { label: "Actualités", href: "/actualites" },
         { label: "FAQ / Aide", href: "/aide" },
