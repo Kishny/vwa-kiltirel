@@ -1,6 +1,7 @@
 // app/rgpd/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CONTACTS } from "@/lib/contacts";
 
 // ============================================
 // MÉTADONNÉES SEO COMPLÈTES
@@ -84,7 +85,7 @@ function generatePrivacyPolicySchema() {
       name: "Vwa Kiltirèl",
       legalName: "Association Vwa Kiltirèl",
       url: "https://vwakiltirel-asso.org",
-      email: "vwakiltirel.asso@gmail.com",
+      email: CONTACTS.general,
       address: {
         "@type": "PostalAddress",
         streetAddress: "55 Rue Daniel Mayer",
@@ -185,8 +186,11 @@ export default function RgpdPage() {
               </li>
               <li className="flex flex-wrap gap-1">
                 <span className="font-semibold text-vwa-dark">Email de contact :</span>
-                <a href="mailto:vwakiltirel.asso@gmail.com" className="text-vwa-primary hover:underline">
-                  vwakiltirel.asso@gmail.com
+                <a
+                  href={`mailto:${CONTACTS.general}`}
+                  className="text-vwa-primary hover:underline"
+                >
+                  {CONTACTS.general}
                 </a>
               </li>
             </ul>
@@ -412,7 +416,7 @@ export default function RgpdPage() {
               l’adresse suivante&nbsp;:
             </p>
             <p className="font-semibold text-vwa-primary">
-              <a href="mailto:vwakiltirel.asso@gmail.com">vwakiltirel.asso@gmail.com</a>
+              <a href={`mailto:${CONTACTS.general}`}>{CONTACTS.general}</a>
             </p>
             <p className="pt-2 text-[13px] text-vwa-dark/70">
               En l’absence de réponse satisfaisante, vous pouvez saisir la{" "}

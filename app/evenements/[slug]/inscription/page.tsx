@@ -18,6 +18,7 @@ import {
   Info,
   CheckCircle,
 } from "lucide-react";
+import { CONTACTS } from "@/lib/contacts";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -230,10 +231,10 @@ export default async function EventInscriptionPage({ params }: PageProps) {
                 Une question sur votre inscription ? Contactez-nous
               </p>
               <a
-                href="mailto:vwakiltirel.asso@gmail.com"
+                href={`mailto:${CONTACTS.contact}`}
                 className="inline-flex items-center gap-2 text-sm font-medium text-vwa-primary transition-colors hover:text-vwa-dark"
               >
-                vwakiltirel.asso@gmail.com
+                {CONTACTS.contact}
                 <ArrowLeft className="h-3.5 w-3.5 rotate-180" />
               </a>
             </div>

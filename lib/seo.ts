@@ -6,11 +6,18 @@
 // par Schema.org / Open Graph.
 // =========================================================
 
+import { CONTACTS, CONTACT_PHONE as PHONE } from "@/lib/contacts";
+
 export const SITE_URL = "https://vwakiltirel-asso.org";
 export const SITE_NAME = "Vwa Kiltirèl";
 
-export const CONTACT_EMAIL = "vwakiltirel.asso@gmail.com";
-export const CONTACT_PHONE = "+33743550051";
+/**
+ * Adresse publiée dans les données structurées : l'adresse générale
+ * de l'association. Les adresses e-mail vivent dans lib/contacts.ts,
+ * qui en est la source unique.
+ */
+export const CONTACT_EMAIL = CONTACTS.general;
+export const CONTACT_PHONE = PHONE;
 
 /** Logo carré haute définition (Schema.org refuse les chemins relatifs). */
 export const ORG_LOGO = `${SITE_URL}/images/Logo.png`;

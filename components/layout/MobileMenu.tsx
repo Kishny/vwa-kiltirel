@@ -17,6 +17,7 @@ import {
   MapPin,
   CircleHelp,
 } from "lucide-react";
+import { CONTACTS } from "@/lib/contacts";
 
 type MobileMenuProps = {
   isOpen: boolean;
@@ -246,12 +247,12 @@ export default function MobileMenu({
 
                 <div className="space-y-3 text-sm">
                   <a
-                    href="mailto:vwakiltirel.asso@gmail.com"
+                    href={`mailto:${CONTACTS.general}`}
                     className="flex items-start gap-3 text-vwa-dark/75 transition hover:text-vwa-primary"
                   >
                     <Mail className="mt-0.5 h-4 w-4 flex-shrink-0 text-vwa-accent/70" />
                     <span className="min-w-0 break-words">
-                      vwakiltirel.asso@gmail.com
+                      {CONTACTS.general}
                     </span>
                   </a>
 

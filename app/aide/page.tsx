@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { canonicalUrl } from "@/lib/seo";
+import { CONTACTS } from "@/lib/contacts";
 
 export const metadata: Metadata = {
     title: "Aide / FAQ | Vwa Kiltirèl",
@@ -88,7 +89,7 @@ const faqItems: { question: string; answer: string }[] = [
     {
         question: "Puis-je demander à être retiré·e d’une photo ?",
         answer:
-            "Oui. Écrivez à vwakiltirel.asso@gmail.com en indiquant l’événement, la photo concernée et si possible une capture d’écran. Nous traitons la demande dans les meilleurs délais.",
+            `Oui. Écrivez à ${CONTACTS.general} en indiquant l’événement, la photo concernée et si possible une capture d’écran. Nous traitons la demande dans les meilleurs délais.`,
     },
     {
         question: "Quelles données collectez-vous via le site ?",
@@ -99,7 +100,7 @@ const faqItems: { question: string; answer: string }[] = [
         question:
             "Comment puis-je exercer mes droits (accès, rectification, suppression) ?",
         answer:
-            "Écrivez à vwakiltirel.asso@gmail.com en précisant l’objet de votre demande. Les grandes lignes sont détaillées sur la page Mentions légales / RGPD.",
+            `Écrivez à ${CONTACTS.general} en précisant l’objet de votre demande. Les grandes lignes sont détaillées sur la page Mentions légales / RGPD.`,
     },
     {
         question: "Combien de temps conservez-vous mes données ?",
@@ -109,7 +110,7 @@ const faqItems: { question: string; answer: string }[] = [
     {
         question: "Comment vous contacter directement ?",
         answer:
-            "Vous pouvez passer par la page Contact ou écrire à vwakiltirel.asso@gmail.com. Nous faisons le maximum pour répondre sous 48 heures.",
+            `Vous pouvez passer par la page Contact ou écrire à ${CONTACTS.general}. Nous faisons le maximum pour répondre sous 48 heures.`,
     },
     {
         question: "Puis-je proposer un projet ou une collaboration ?",
@@ -447,10 +448,10 @@ export default function AidePage() {
                                 <>
                                     Oui. Vous pouvez nous écrire à{" "}
                                     <a
-                                        href="mailto:vwakiltirel.asso@gmail.com"
+                                        href={`mailto:${CONTACTS.general}`}
                                         className="underline underline-offset-2 text-vwa-primary hover:text-vwa-dark"
                                     >
-                                        vwakiltirel.asso@gmail.com
+                                        {CONTACTS.general}
                                     </a>{" "}
                                     en indiquant l’événement, la photo concernée et, si possible,
                                     une capture d’écran. Nous traiterons votre demande dans les
@@ -483,10 +484,10 @@ export default function AidePage() {
                                 <>
                                     Vous pouvez nous écrire à{" "}
                                     <a
-                                        href="mailto:vwakiltirel.asso@gmail.com"
+                                        href={`mailto:${CONTACTS.general}`}
                                         className="underline underline-offset-2 text-vwa-primary hover:text-vwa-dark"
                                     >
-                                        vwakiltirel.asso@gmail.com
+                                        {CONTACTS.general}
                                     </a>{" "}
                                     en précisant l’objet de votre demande. Les grandes lignes sont
                                     détaillées sur la page{" "}
@@ -532,10 +533,10 @@ export default function AidePage() {
                                     </Link>{" "}
                                     ou écrire à{" "}
                                     <a
-                                        href="mailto:vwakiltirel.asso@gmail.com"
+                                        href={`mailto:${CONTACTS.general}`}
                                         className="underline underline-offset-2 text-vwa-primary hover:text-vwa-dark"
                                     >
-                                        vwakiltirel.asso@gmail.com
+                                        {CONTACTS.general}
                                     </a>
                                     . Nous faisons le maximum pour répondre sous 48 heures.
                                 </>

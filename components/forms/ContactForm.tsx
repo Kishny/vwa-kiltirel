@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { isValidEmail } from "@/lib/validators/email";
+import { CONTACT_SUBJECT_LABELS } from "@/lib/contacts";
 
 type ContactFormState = {
   fullName: string;
@@ -13,12 +14,9 @@ type ContactFormState = {
   consent: boolean;
 };
 
-const subjectOptions = [
-  "Question générale",
-  "Partenariat / collaboration",
-  "Proposition d’atelier",
-  "Privatisation / prestation",
-];
+// Les objets et leur destinataire sont définis dans lib/contacts.ts :
+// le libellé affiché ici et la boîte qui reçoit ne peuvent pas diverger.
+const subjectOptions = CONTACT_SUBJECT_LABELS;
 
 const initialState: ContactFormState = {
   fullName: "",
@@ -295,6 +293,21 @@ export default function ContactForm() {
             <span>{messageLength} caractères</span>
           </div>
         </div>
+
+        {form.subjectType === "Partenariat / collaboration" && (
+          <p className="rounded-xl bg-vwa-accent/8 px-3.5 py-2.5 text-[11px] leading-relaxed text-vwa-dark/75">
+            Vous représentez une entreprise, une institution ou une fondation ?
+            Notre{" "}
+            <Link
+              href="/partenaires-mecenes#formulaire"
+              className="font-semibold text-vwa-primary underline underline-offset-2"
+            >
+              formulaire dédié aux partenariats
+            </Link>{" "}
+            pose les bonnes questions et nous permet de vous répondre plus
+            précisément. Ce formulaire-ci fonctionne aussi.
+          </p>
+        )}
 
         <div className="space-y-2 pt-1">
           <label className="flex items-start gap-2 text-[11px] text-vwa-dark/70">

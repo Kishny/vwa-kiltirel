@@ -11,6 +11,11 @@ import {
   ChevronDownIcon,
   HeartIcon,
 } from "@heroicons/react/24/outline";
+import {
+  CONTACTS,
+  CONTACT_PHONE_DISPLAY,
+  POSTAL_ADDRESS_LINE,
+} from "@/lib/contacts";
 
 export default function Footer() {
   const [openSection, setOpenSection] = useState<string | null>(null);
@@ -39,17 +44,17 @@ export default function Footer() {
       title: "Informations",
       items: [
         {
-          label: "55 Rue Daniel Mayer, 37100 Tours",
+          label: POSTAL_ADDRESS_LINE,
           href: null,
           icon: MapPinIcon,
         },
         {
-          label: "vwakiltirel.asso@gmail.com",
-          href: "mailto:vwakiltirel.asso@gmail.com",
+          label: CONTACTS.general,
+          href: `mailto:${CONTACTS.general}`,
           icon: EnvelopeIcon,
         },
         {
-          label: "07 43 55 00 51",
+          label: CONTACT_PHONE_DISPLAY,
           href: "tel:0743550051",
           icon: PhoneIcon,
         },

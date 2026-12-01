@@ -6,7 +6,7 @@
 
 import { connectToDatabase } from "@/lib/mongodb";
 import PartnershipSettings from "@/models/PartnershipSettings";
-import { CONTACT_EMAIL } from "@/lib/seo";
+import { CONTACTS } from "@/lib/contacts";
 
 export type SectionKey =
   | "vision"
@@ -61,8 +61,8 @@ export const DEFAULT_SECTIONS_VISIBLE: Record<SectionKey, boolean> = {
 /**
  * Adresse de réception des demandes.
  *
- * Ordre : réglage en base > variable d'environnement > adresse
- * associative vérifiée. Ce dernier repli garantit qu'une demande
+ * Ordre : réglage en base > variable d'environnement > boîte
+ * partenariats du domaine. Ce dernier repli garantit qu'une demande
  * n'est jamais envoyée dans le vide si la configuration est
  * incomplète.
  */
@@ -70,8 +70,7 @@ export function resolveNotificationEmail(fromSettings?: string): string {
   return (
     fromSettings?.trim() ||
     process.env.PARTNERSHIPS_EMAIL?.trim() ||
-    process.env.ASSO_EMAIL?.trim() ||
-    CONTACT_EMAIL
+    CONTACTS.partenariats
   );
 }
 

@@ -1,5 +1,7 @@
 // components/events/eventsData.ts
 
+import { CONTACTS } from "@/lib/contacts";
+
 export type EventType = "atelier" | "soiree" | "plein-air" | "mamans";
 
 // Type étendu avec des propriétés SEO
@@ -154,7 +156,7 @@ export function generateEventJsonLd(event: AssociationEvent) {
     organizer: {
       "@type": "Organization",
       name: event.organizer?.name || "Vwa Kiltirèl",
-      email: event.organizer?.email || "vwakiltirel.asso@gmail.com",
+      email: event.organizer?.email || CONTACTS.general,
       url: "https://vwakiltirel-asso.org",
     },
     offers: {
@@ -282,7 +284,7 @@ export const associationEvents: AssociationEvent[] = [
     },
     organizer: {
       name: "Vwa Kiltirèl",
-      email: "contact@vwakiltirel-asso.org",
+      email: CONTACTS.contact,
     },
     registrationDeadline: "2026-05-20",
     seo: {

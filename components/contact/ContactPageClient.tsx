@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { Mail, MapPin, Clock, Sparkles, Heart } from "lucide-react";
 import ContactForm from "@/components/forms/ContactForm";
+import { CONTACTS } from "@/lib/contacts";
 
 // Composant d'animation section
 const SectionWrapper = ({
@@ -148,10 +149,10 @@ export default function ContactPageClient() {
                   Pour toute question liée à vos données personnelles,
                   écrivez-nous à{" "}
                   <a
-                    href="mailto:vwakiltirel.asso@gmail.com"
+                    href={`mailto:${CONTACTS.general}`}
                     className="underline hover:text-vwa-primary"
                   >
-                    vwakiltirel.asso@gmail.com
+                    {CONTACTS.general}
                   </a>
                   .
                 </p>

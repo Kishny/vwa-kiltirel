@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AssociationPageClient from "@/components/association/AssociationPageClient";
+import { CONTACTS } from "@/lib/contacts";
 
 // ============================================
 // MÉTADONNÉES SEO COMPLÈTES
@@ -111,7 +112,7 @@ function generateOrganizationSchema() {
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "contact",
-      email: "contact@vwakiltirel-asso.org",
+      email: CONTACTS.contact,
       availableLanguage: ["French"],
     },
     sameAs: [

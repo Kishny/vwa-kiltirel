@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ContactPageClient from "@/components/contact/ContactPageClient";
+import { CONTACTS } from "@/lib/contacts";
 
 // ============================================
 // MÉTADONNÉES SEO COMPLÈTES
@@ -82,7 +83,7 @@ function generateContactPageSchema() {
       "@type": "Organization",
       name: "Vwa Kiltirèl",
       url: "https://vwakiltirel-asso.org",
-      email: "vwakiltirel.asso@gmail.com",
+      email: CONTACTS.general,
       address: {
         "@type": "PostalAddress",
         streetAddress: "55 Rue Daniel Mayer",
@@ -94,7 +95,7 @@ function generateContactPageSchema() {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer service",
-        email: "vwakiltirel.asso@gmail.com",
+        email: CONTACTS.contact,
         availableLanguage: ["French"],
         responseTime: "PT48H",
       },
@@ -131,7 +132,7 @@ function generateLocalBusinessSchema() {
     description:
       "Association culturelle à Tours valorisant les cultures afro & afro-descendantes, créoles et caribéennes.",
     url: "https://vwakiltirel-asso.org",
-    email: "vwakiltirel.asso@gmail.com",
+    email: CONTACTS.general,
     address: {
       "@type": "PostalAddress",
       streetAddress: "55 Rue Daniel Mayer",

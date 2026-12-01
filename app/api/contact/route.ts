@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isValidEmail } from "@/lib/validators/email";
+import { getSenderEmail, recipientForSubject } from "@/lib/contacts";
 
 const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 
@@ -66,8 +67,10 @@ export async function POST(request: NextRequest) {
     }
 
     const apiKey = process.env.BREVO_API_KEY;
-    const fromEmail = process.env.ASSO_EMAIL;
-    const toEmail = process.env.ASSO_EMAIL;
+    const fromEmail = getSenderEmail();
+    // La notification part vers la boîte correspondant à l'objet choisi :
+    // bénévolat, partenariat ou contact général.
+    const toEmail = recipientForSubject(subjectType);
     const assoName = process.env.ASSO_NAME || "Vwa Kiltirèl";
 
     if (!apiKey || !fromEmail || !toEmail) {
