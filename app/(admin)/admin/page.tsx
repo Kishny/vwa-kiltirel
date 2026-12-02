@@ -142,8 +142,7 @@ export default async function AdminDashboardPage() {
   const data = await getDashboardData(session?.email);
 
   const canSeePartners = sessionHasPermission(session, "requests:read");
-  const greetingName =
-    data.firstName ?? session?.email?.split("@")[0] ?? null;
+  const greetingName = data.firstName;
 
   return (
     <div className="space-y-5">
@@ -152,14 +151,16 @@ export default async function AdminDashboardPage() {
       </p>
 
       {/* ---------- Bandeau d'accueil ---------- */}
-      <section className="relative overflow-hidden rounded-[1.75rem] bg-white shadow-[0_14px_40px_rgba(59,38,29,0.07)]">
+      <section className="relative min-h-[172px] overflow-hidden rounded-[1.75rem] bg-white shadow-[0_14px_40px_rgba(59,38,29,0.07)] sm:min-h-[196px]">
+        {/* Le cadrage est ancré en haut : centré, l'illustration perdait
+            le haut du foulard, le sujet étant placé haut dans l'image. */}
         <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] sm:block">
           <Image
             src="/dashboard/hero-accueil.png"
             alt=""
             fill
             sizes="(max-width: 1280px) 40vw, 520px"
-            className="object-cover object-center"
+            className="object-cover object-top"
             priority
           />
           <div className="absolute inset-0 bg-gradient-to-r from-white via-white/70 to-transparent" />
