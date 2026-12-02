@@ -9,7 +9,11 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         // Espaces techniques ou transactionnels : aucun intérêt en résultat
         // de recherche, et ils consommeraient du budget de crawl.
-        disallow: ["/admin/", "/api/", "/unsubscribe"],
+        //
+        // /signatures/ contient les bannières des signatures e-mail. Elles
+        // doivent rester accessibles — Gmail va les chercher pour les
+        // afficher — mais elles n'ont rien à faire dans Google Images.
+        disallow: ["/admin/", "/api/", "/unsubscribe", "/signatures/"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
