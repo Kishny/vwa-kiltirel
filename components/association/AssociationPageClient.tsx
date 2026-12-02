@@ -97,7 +97,9 @@ const timeline = [
 
 const reperes = [
   { value: "Tours", label: "Ancrage territorial", icon: MapPinIcon },
-  { value: "5", label: "Membres du bureau", icon: UserGroupIcon },
+  // Déduit du tableau ci-dessus : écrit en dur, ce chiffre annonçait
+  // encore cinq membres après le départ du cinquième.
+  { value: String(bureau.length), label: "Membres du bureau", icon: UserGroupIcon },
   { value: "Afro-caribéen", label: "Univers culturel", icon: GlobeAltIcon },
   { value: "Humain", label: "Esprit du projet", icon: HeartIcon },
 ];
