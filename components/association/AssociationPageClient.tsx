@@ -19,21 +19,21 @@ const bureau = [
     role: "Présidente",
     name: "Maud ARON",
     desc: "Pilote la dynamique globale de l’association avec une vision humaine, culturelle et fédératrice.",
-    image: "/images/bureau/maud-aron.webp",
+    image: "/membres-bureau/presidente.jpg",
     level: "main",
   },
   {
     role: "Co-président",
     name: "Jean VOLCY",
     desc: "Contribue à la stratégie, au développement des projets et à l’identité numérique de Vwa Kiltirèl.",
-    image: "/images/bureau/jean-volcy.webp",
+    image: "/membres-bureau/co-president.jpg",
     level: "main",
   },
   {
     role: "Trésorier",
     name: "Joseph ABENA",
     desc: "Veille à la bonne gestion financière et à la solidité des actions portées par l’association.",
-    image: "/images/bureau/joseph-abena.webp",
+    image: "/membres-bureau/tresorier.jpg",
     level: "main",
   },
   {
@@ -47,7 +47,7 @@ const bureau = [
     role: "Secrétaire générale",
     name: "Stessy ARON VOLCY",
     desc: "Assure l’organisation administrative, le suivi et la fluidité des échanges internes.",
-    image: "/images/bureau/stessy-aron.webp",
+    image: "/membres-bureau/secretaire.jpg",
     level: "main",
   },
 ] as const;
