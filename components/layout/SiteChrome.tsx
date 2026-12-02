@@ -12,6 +12,10 @@ import { usePathname } from "next/navigation";
  * s'affichait encadré par la navigation publique, dans une colonne
  * de 1024 px.
  *
+ * La page d'activation est traitée de même : on y choisit son mot
+ * de passe, la navigation du site n'y a rien à faire, et elle est
+ * de toute façon exclue de l'indexation.
+ *
  * Header et Footer sont passés en props depuis le layout serveur :
  * ils restent ainsi des composants serveur, ce composant ne faisant
  * que décider s'il faut les afficher.
@@ -28,9 +32,13 @@ export default function SiteChrome({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
 
-  if (isAdmin) {
+  const bare =
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/activation";
+
+  if (bare) {
     return <>{children}</>;
   }
 

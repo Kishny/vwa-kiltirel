@@ -52,6 +52,12 @@ const navItems = [
     icon: `${ICONS}/05-partenaires-mecenes.png`,
     description: "Demandes, partenaires & contributions",
   },
+  {
+    href: "/admin/utilisateurs",
+    label: "Comptes & accès",
+    icon: `${ICONS}/06-administration.png`,
+    description: "Membres du bureau et rôles",
+  },
 ];
 
 function isActivePath(pathname: string, href: string) {
