@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import SiteChrome from "@/components/layout/SiteChrome";
 import { SITE_URL, organizationSchema, webSiteSchema } from "@/lib/seo";
 
 export const viewport: Viewport = {
@@ -102,43 +103,43 @@ export default function RootLayout({
           }}
         />
 
-        <div
-          className="
-            pointer-events-none 
-            fixed inset-0 
-            -z-10 
-            flex items-center justify-center
-            opacity-[0.25]
-            sm:opacity-[0.20]
-          "
+        <SiteChrome
+          header={<Header />}
+          footer={<Footer />}
+          watermark={
+            <div
+              className="
+                pointer-events-none
+                fixed inset-0
+                -z-10
+                flex items-center justify-center
+                opacity-[0.25]
+                sm:opacity-[0.20]
+              "
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo-filigrane.webp"
+                alt="Filigrane Vwa Kiltirèl"
+                className="
+                  w-[100vw]
+                  sm:w-[80vw]
+                  max-w-[900px]
+                  object-contain
+                  opacity-30 sm:opacity-25
+                  rotate-[-10deg]
+                  blur-[0.5px]
+                  select-none
+                  mix-blend-multiply
+                  animate-[slowRotate_120s_linear_infinite]
+                "
+              />
+            </div>
+          }
         >
-          <img
-            src="/logo-filigrane.webp"
-            alt="Filigrane Vwa Kiltirèl"
-            className="
-              w-[100vw]
-              sm:w-[80vw]
-              max-w-[900px]
-              object-contain
-              opacity-30 sm:opacity-25
-              rotate-[-10deg]
-              blur-[0.5px]
-              select-none
-              mix-blend-multiply
-              animate-[slowRotate_120s_linear_infinite]
-            "
-          />
-        </div>
+          {children}
+        </SiteChrome>
 
-        <div className="flex min-h-screen flex-col">
-          <Header />
-
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-20 pt-6">
-            {children}
-          </main>
-
-          <Footer />
-        </div>
       </body>
     </html>
   );

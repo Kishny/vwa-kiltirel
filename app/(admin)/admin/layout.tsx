@@ -1,253 +1,258 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AdminLogoutButton from "@/components/admin/AdminLogoutButton";
-import {
-  Squares2X2Icon,
-  ClipboardDocumentListIcon,
-  EnvelopeIcon,
-  SparklesIcon,
-  HandRaisedIcon,
-  CalendarDaysIcon,
-} from "@heroicons/react/24/outline";
+import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 
-type AdminLayoutProps = {
-  children: ReactNode;
-};
+/**
+ * Coquille de l'espace d'administration.
+ *
+ * Barre latérale sombre, zone de contenu crème : la maquette
+ * de décembre. Les icônes sont les illustrations fournies dans
+ * public/dashboard, pas des pictogrammes génériques.
+ *
+ * Seules les sections réellement existantes figurent dans le
+ * menu : une entrée qui mène à une page vide use la confiance
+ * plus vite qu'elle ne rassure.
+ */
+
+const ICONS = "/dashboard/Vwa_Kiltirel_12_icones";
 
 const navItems = [
   {
     href: "/admin",
     label: "Vue d’ensemble",
-    icon: Squares2X2Icon,
+    icon: `${ICONS}/01-vue-ensemble.png`,
     description: "Dashboard principal",
   },
   {
     href: "/admin/evenements",
     label: "Programmation",
-    icon: CalendarDaysIcon,
+    icon: `${ICONS}/10-calendrier.png`,
     description: "Événements publiés sur le site",
   },
   {
     href: "/admin/inscriptions",
     label: "Inscriptions",
-    icon: ClipboardDocumentListIcon,
-    description: "Événements & participants",
+    icon: `${ICONS}/03-inscriptions.png`,
+    description: "Participants aux événements",
   },
   {
     href: "/admin/newsletter",
     label: "Newsletter",
-    icon: EnvelopeIcon,
+    icon: `${ICONS}/04-newsletter.png`,
     description: "Abonnés & diffusion",
   },
   {
     href: "/admin/partenariats",
     label: "Partenaires & Mécènes",
-    icon: HandRaisedIcon,
+    icon: `${ICONS}/05-partenaires-mecenes.png`,
     description: "Demandes, partenaires & contributions",
   },
 ];
 
 function isActivePath(pathname: string, href: string) {
-  if (href === "/admin") {
-    return pathname === "/admin";
-  }
-
+  if (href === "/admin") return pathname === "/admin";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export default function AdminLayout({ children }: AdminLayoutProps) {
-  const pathname = usePathname();
+function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  return (
+    <nav className="space-y-1.5" aria-label="Navigation administration">
+      {navItems.map((item) => {
+        const active = isActivePath(pathname, item.href);
 
-  const currentSection =
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
+            className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3 transition-colors duration-200 ${
+              active
+                ? "bg-vwa-terracotta text-white shadow-[0_10px_26px_rgba(196,75,52,0.35)]"
+                : "text-[#E8DCCB]/75 hover:bg-white/8 hover:text-[#F5EEE4]"
+            }`}
+          >
+            <Image
+              src={item.icon}
+              alt=""
+              width={40}
+              height={40}
+              className={`h-9 w-9 shrink-0 rounded-xl transition ${
+                active ? "" : "opacity-85 group-hover:opacity-100"
+              }`}
+            />
+            <span className="text-[0.9rem] font-semibold leading-tight">
+              {item.label}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function SidebarInner({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <div className="flex h-full flex-col bg-[#3A2419]">
+      {/* Identité */}
+      <div className="px-6 pb-5 pt-7 text-center">
+        <Image
+          src="/images/Logo.png"
+          alt="Vwa Kiltirèl"
+          width={120}
+          height={120}
+          className="mx-auto h-16 w-16 object-contain"
+          priority
+        />
+        <p className="mt-3 text-xl font-extrabold tracking-tight text-[#F5EEE4]">
+          Vwa Kiltirèl
+        </p>
+        <p className="text-[11px] uppercase tracking-[0.2em] text-vwa-accent/80">
+          Association culturelle
+        </p>
+      </div>
+
+      <p className="px-6 pb-3 text-[10px] font-medium uppercase tracking-[0.22em] text-[#E8DCCB]/40">
+        Espace administrateur
+      </p>
+
+      <div className="flex-1 overflow-y-auto px-4 pb-4">
+        <NavLinks pathname={pathname} onNavigate={onNavigate} />
+      </div>
+
+      {/* Session */}
+      <div className="relative px-4 pb-6">
+        {/* Frise chevron, reprise du motif de la charte */}
+        <svg
+          viewBox="0 0 120 12"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-5 w-full text-vwa-accent/18"
+          aria-hidden
+        >
+          <path
+            d="M0 11 L10 2 L20 11 L30 2 L40 11 L50 2 L60 11 L70 2 L80 11 L90 2 L100 11 L110 2 L120 11"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          />
+        </svg>
+
+        <div className="relative rounded-2xl bg-white/6 p-4 ring-1 ring-white/10">
+          <div className="flex items-start gap-3">
+            <Image
+              src={`${ICONS}/06-administration.png`}
+              alt=""
+              width={40}
+              height={40}
+              className="h-9 w-9 shrink-0 rounded-xl"
+            />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[#F5EEE4]">Session active</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#E8DCCB]/60">
+                Tu peux naviguer entre les espaces sans te reconnecter.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <AdminLogoutButton />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const current =
     navItems.find((item) => isActivePath(pathname, item.href)) ?? navItems[0];
 
   return (
-    <main className="min-h-screen bg-vwa-background">
-      <div className="relative mx-auto max-w-[1600px] px-4 py-4 sm:px-5 sm:py-6">
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-vwa-background/0 via-vwa-background/60 to-vwa-background" />
-          <div className="absolute left-[10%] top-0 h-72 w-72 rounded-full bg-vwa-accent/10 blur-3xl opacity-80" />
-          <div className="absolute bottom-0 right-[8%] h-80 w-80 rounded-full bg-vwa-primary/10 blur-3xl opacity-80" />
+    <div className="min-h-screen bg-vwa-background lg:flex">
+      {/* ---------- Barre latérale, écrans larges ----------
+          Le fond est porté par l'aside lui-même : la colonne reste
+          sombre sur toute la hauteur de la page, même quand le
+          contenu dépasse la fenêtre. */}
+      <aside className="hidden w-[272px] shrink-0 bg-[#3A2419] lg:block">
+        <div className="sticky top-0 h-screen">
+          <SidebarInner pathname={pathname} />
         </div>
+      </aside>
 
-        {/* MOBILE / TABLET TOPBAR */}
-        <section className="mb-4 rounded-[2rem] border border-vwa-background/80 bg-white/95 p-4 shadow-[0_18px_50px_rgba(28,22,18,0.10)] lg:hidden">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <p className="inline-flex items-center gap-2 rounded-full bg-vwa-dark/5 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-vwa-dark/60">
-                Espace administrateur
-              </p>
-
-              <div>
-                <h1 className="text-2xl font-extrabold text-vwa-dark">
-                  Back-office Vwa Kiltirèl
-                </h1>
-                <p className="mt-1 text-sm leading-relaxed text-vwa-dark/70">
-                  Navigation centralisée pour les inscriptions, la newsletter et
-                  la vue d’ensemble.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = isActivePath(pathname, item.href);
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`rounded-2xl px-4 py-3 text-left shadow-sm transition-all duration-200 ${
-                      active
-                        ? "bg-gradient-to-r from-vwa-primary to-vwa-dark text-white shadow-[0_16px_40px_rgba(28,22,18,0.22)]"
-                        : "border border-vwa-dark/10 bg-white text-vwa-dark/80 hover:border-vwa-primary/30 hover:text-vwa-primary"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Icon className="h-5 w-5" />
-                      <span className="text-sm font-semibold">{item.label}</span>
-                    </div>
-                    <p
-                      className={`mt-1 text-xs ${
-                        active ? "text-white/80" : "text-vwa-dark/50"
-                      }`}
-                    >
-                      {item.description}
-                    </p>
-                  </Link>
-                );
-              })}
-            </div>
-
-            <AdminLogoutButton />
+      {/* ---------- En-tête mobile ---------- */}
+      <header className="flex items-center justify-between gap-3 bg-[#3A2419] px-4 py-3 lg:hidden">
+        <div className="flex items-center gap-3">
+          <Image
+            src="/images/Logo.png"
+            alt="Vwa Kiltirèl"
+            width={80}
+            height={80}
+            className="h-9 w-9 object-contain"
+          />
+          <div>
+            <p className="text-sm font-extrabold text-[#F5EEE4]">Vwa Kiltirèl</p>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-vwa-accent/80">
+              {current.label}
+            </p>
           </div>
-        </section>
-
-        <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
-          {/* SIDEBAR DESKTOP */}
-          <aside className="hidden lg:block">
-            <div className="sticky top-6 overflow-hidden rounded-[2rem] border border-vwa-background/80 bg-white/95 shadow-[0_24px_70px_rgba(28,22,18,0.12)] backdrop-blur-sm">
-              <div className="relative">
-                <div className="pointer-events-none absolute inset-0">
-                  <div className="absolute -right-10 top-0 h-40 w-40 rounded-full bg-vwa-accent/10 blur-3xl opacity-70" />
-                  <div className="absolute bottom-0 left-0 h-36 w-36 rounded-full bg-vwa-primary/10 blur-3xl opacity-70" />
-                </div>
-
-                <div className="relative z-10 border-b border-vwa-background/80 p-6">
-                  <div className="space-y-3">
-                    <p className="inline-flex items-center gap-2 rounded-full bg-vwa-dark/5 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-vwa-dark/60">
-                      Espace administrateur
-                    </p>
-
-                    <div>
-                      <h1 className="text-2xl font-extrabold text-vwa-dark">
-                        Back-office
-                      </h1>
-                      <p className="mt-2 text-sm leading-relaxed text-vwa-dark/70">
-                        Un espace plus clair pour piloter les actions internes de
-                        Vwa Kiltirèl.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="relative z-10 p-4">
-                  <nav className="space-y-2" aria-label="Navigation administration">
-                    {navItems.map((item) => {
-                      const Icon = item.icon;
-                      const active = isActivePath(pathname, item.href);
-
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          aria-current={active ? "page" : undefined}
-                          className={`group flex items-start gap-3 rounded-[1.4rem] px-4 py-4 transition-all duration-200 ${
-                            active
-                              ? "bg-gradient-to-r from-vwa-primary to-vwa-dark text-white shadow-[0_16px_40px_rgba(28,22,18,0.22)]"
-                              : "text-vwa-dark/75 hover:bg-vwa-background/70 hover:text-vwa-primary"
-                          }`}
-                        >
-                          <div
-                            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
-                              active
-                                ? "bg-white/15 text-white"
-                                : "bg-vwa-dark/5 text-vwa-primary"
-                            }`}
-                          >
-                            <Icon className="h-5 w-5" />
-                          </div>
-
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold">{item.label}</p>
-                            <p
-                              className={`mt-1 text-xs leading-relaxed ${
-                                active ? "text-white/80" : "text-vwa-dark/50"
-                              }`}
-                            >
-                              {item.description}
-                            </p>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </nav>
-                </div>
-
-                <div className="relative z-10 border-t border-vwa-background/80 p-4">
-                  <div className="rounded-[1.5rem] bg-vwa-background/60 p-4 ring-1 ring-vwa-background/80">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-vwa-accent/10 text-vwa-accent">
-                        <SparklesIcon className="h-5 w-5" />
-                      </div>
-
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-vwa-dark">
-                          Session active
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-vwa-dark/60">
-                          Tu peux naviguer entre les espaces sans te reconnecter.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-4">
-                      <AdminLogoutButton />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          {/* CONTENU */}
-          <section className="min-w-0">
-            <div className="mb-6 rounded-[2rem] border border-vwa-background/80 bg-white/90 px-5 py-4 shadow-[0_18px_45px_rgba(28,22,18,0.08)] backdrop-blur-sm">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-vwa-dark/45">
-                    Section active
-                  </p>
-                  <h2 className="mt-1 text-xl font-extrabold text-vwa-dark">
-                    {currentSection.label}
-                  </h2>
-                </div>
-
-                <p className="max-w-xl text-sm leading-relaxed text-vwa-dark/60">
-                  {currentSection.description}
-                </p>
-              </div>
-            </div>
-
-            <div>{children}</div>
-          </section>
         </div>
-      </div>
-    </main>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-label="Ouvrir le menu"
+          className="rounded-xl p-2 text-[#F5EEE4]/80 transition hover:bg-white/10"
+        >
+          <Bars3Icon className="h-6 w-6" />
+        </button>
+      </header>
+
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu administration"
+        >
+          <div
+            className="absolute inset-0 bg-vwa-dark/60"
+            onClick={() => setMenuOpen(false)}
+          />
+          <div className="relative w-[272px] max-w-[85vw]">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Fermer le menu"
+              className="absolute right-3 top-3 z-10 rounded-xl p-2 text-[#F5EEE4]/70 transition hover:bg-white/10"
+            >
+              <XMarkIcon className="h-5 w-5" />
+            </button>
+            <SidebarInner
+              pathname={pathname}
+              onNavigate={() => setMenuOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ---------- Contenu ---------- */}
+      <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+        {children}
+      </main>
+    </div>
   );
 }
