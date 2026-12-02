@@ -30,9 +30,21 @@ export async function connectToDatabase() {
   if (!cached.promise) {
     cached.promise = mongoose.connect(MONGODB_URI, {
       dbName: "vwa-kiltirel",
+      // Sans borne explicite, mongoose attend 30 secondes avant
+      // d'abandonner : un build lancé pendant une indisponibilité
+      // de la base s'étirait d'autant à chaque page.
+      serverSelectionTimeoutMS: 8000,
     });
   }
 
-  cached.conn = await cached.promise;
-  return cached.conn;
+  try {
+    cached.conn = await cached.promise;
+    return cached.conn;
+  } catch (error) {
+    // La promesse échouée ne doit pas rester en cache : sinon une
+    // coupure passagère condamnait l'instance à servir le repli
+    // statique jusqu'à son recyclage, même une fois la base revenue.
+    cached.promise = null;
+    throw error;
+  }
 }

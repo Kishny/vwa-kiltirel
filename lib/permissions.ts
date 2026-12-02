@@ -55,6 +55,10 @@ export const PERMISSIONS = [
   "contributions:read",
   "contributions:read_financial",
   "contributions:write",
+  // Programmation
+  "events:read",
+  "events:write",
+  "events:publish",
   // Documents et conventions
   "documents:read",
   "documents:write",
@@ -74,6 +78,8 @@ export const PERMISSIONS = [
 export type Permission = (typeof PERMISSIONS)[number];
 
 const SECRETARIAT_PERMISSIONS: Permission[] = [
+  "events:read",
+  "events:write",
   "partners:read",
   "partners:write",
   "requests:read",
@@ -92,6 +98,7 @@ const SECRETARIAT_PERMISSIONS: Permission[] = [
 ];
 
 const TRESORERIE_PERMISSIONS: Permission[] = [
+  "events:read",
   "partners:read",
   "requests:read",
   "contributions:read",
@@ -102,6 +109,7 @@ const TRESORERIE_PERMISSIONS: Permission[] = [
 
 const PRESIDENCE_PERMISSIONS: Permission[] = [
   ...SECRETARIAT_PERMISSIONS,
+  "events:publish",
   "partners:publish",
   "contributions:read_financial",
   "requests:delete",

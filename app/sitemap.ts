@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
-import { events } from "@/data/events";
 import { posts } from "@/data/posts";
 import { SITE_URL } from "@/lib/seo";
+import { getPublicEventSlugs } from "@/lib/events-repository";
 
 /**
  * Date de génération du sitemap.
@@ -10,6 +10,9 @@ import { SITE_URL } from "@/lib/seo";
  * en dur, que Google finit par ignorer.
  */
 const BUILD_DATE = new Date();
+
+/** Régénéré avec les pages, pour ne pas figer la liste des événements. */
+export const revalidate = 300;
 
 /** Convertit une date en objet Date valide, avec repli sur la date de build. */
 function safeDate(value?: string): Date {
@@ -39,7 +42,7 @@ const staticRoutes: StaticRoute[] = [
   { path: "/rgpd", priority: 0.2, changeFrequency: "yearly" },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${SITE_URL}${route.path}`,
     priority: route.priority,
@@ -47,8 +50,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: BUILD_DATE,
   }));
 
-  const eventRoutes: MetadataRoute.Sitemap = events.map((event) => ({
-    url: `${SITE_URL}/evenements/${event.slug}`,
+  // Les slugs viennent de la base, avec repli sur data/events.ts :
+  // un sitemap amputé ferait disparaître des URLs déjà indexées.
+  const slugs = await getPublicEventSlugs();
+
+  const eventRoutes: MetadataRoute.Sitemap = slugs.map((slug) => ({
+    url: `${SITE_URL}/evenements/${slug}`,
     priority: 0.8,
     changeFrequency: "weekly" as const,
     lastModified: BUILD_DATE,

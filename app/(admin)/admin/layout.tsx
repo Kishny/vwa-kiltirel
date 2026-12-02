@@ -10,6 +10,7 @@ import {
   EnvelopeIcon,
   SparklesIcon,
   HandRaisedIcon,
+  CalendarDaysIcon,
 } from "@heroicons/react/24/outline";
 
 type AdminLayoutProps = {
@@ -22,6 +23,12 @@ const navItems = [
     label: "Vue d’ensemble",
     icon: Squares2X2Icon,
     description: "Dashboard principal",
+  },
+  {
+    href: "/admin/evenements",
+    label: "Programmation",
+    icon: CalendarDaysIcon,
+    description: "Événements publiés sur le site",
   },
   {
     href: "/admin/inscriptions",

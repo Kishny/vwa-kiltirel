@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { events } from "@/data/events";
+import {
+  getPublicEventBySlug,
+  getPublicEventSlugs,
+} from "@/lib/events-repository";
 import EventInscriptionForm from "@/components/forms/EventInscriptionForm";
 import {
   CalendarDays,
@@ -24,12 +27,11 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return events.map((event) => ({ slug: event.slug }));
-}
+export const revalidate = 300;
 
-function getEventBySlug(slug: string) {
-  return events.find((event) => event.slug === slug);
+export async function generateStaticParams() {
+  const slugs = await getPublicEventSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 /**
@@ -42,7 +44,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getPublicEventBySlug(slug);
 
   return {
     title: event
@@ -57,7 +59,7 @@ export async function generateMetadata({
 
 export default async function EventInscriptionPage({ params }: PageProps) {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getPublicEventBySlug(slug);
 
   if (!event) {
     notFound();

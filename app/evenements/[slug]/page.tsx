@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { events, isEventPast } from "@/data/events";
+import { isEventPast } from "@/data/events";
+import {
+  getPublicEvents,
+  getPublicEventBySlug,
+  getPublicEventSlugs,
+  type PublicEvent,
+} from "@/lib/events-repository";
 import EventDetailClient from "@/components/events/EventDetailClient";
 import {
   SITE_URL,
@@ -14,12 +20,17 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return events.map((event) => ({ slug: event.slug }));
-}
+/**
+ * Les fiches sont pré-rendues au build, puis régénérées toutes les
+ * cinq minutes : sans cela, une correction faite en administration
+ * n'apparaîtrait qu'au déploiement suivant. Un slug créé après le
+ * build est rendu à la première visite.
+ */
+export const revalidate = 300;
 
-function getEventBySlug(slug: string) {
-  return events.find((event) => event.slug === slug);
+export async function generateStaticParams() {
+  const slugs = await getPublicEventSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 type PriceInfo =
@@ -56,7 +67,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getPublicEventBySlug(slug);
 
   if (!event) {
     return {
@@ -100,9 +111,7 @@ export async function generateMetadata({
   };
 }
 
-function generateEventSchema(
-  event: NonNullable<ReturnType<typeof getEventBySlug>>,
-) {
+function generateEventSchema(event: PublicEvent) {
   const price = parsePrice(event.price);
   const eventUrl = canonicalUrl(`/evenements/${event.slug}`);
 
@@ -192,7 +201,10 @@ function generateBreadcrumbSchema(slug: string, title: string) {
 
 export default async function EventDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const [event, allEvents] = await Promise.all([
+    getPublicEventBySlug(slug),
+    getPublicEvents(),
+  ]);
 
   if (!event) {
     notFound();
@@ -212,7 +224,7 @@ export default async function EventDetailPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <EventDetailClient event={event} allEvents={events} />
+      <EventDetailClient event={event} allEvents={allEvents} />
     </>
   );
 }
