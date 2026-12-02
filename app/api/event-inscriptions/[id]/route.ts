@@ -2,12 +2,16 @@ import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import EventInscription from "@/models/EventInscription";
+import { requirePermission } from "@/lib/admin-guard";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
 export async function PATCH(request: Request, context: RouteContext) {
+  const guard = await requirePermission("inscriptions:write");
+  if (!guard.ok) return guard.response;
+
   try {
     const { id } = await context.params;
     const body = await request.json();
@@ -62,6 +66,9 @@ export async function PATCH(request: Request, context: RouteContext) {
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {
+  const guard = await requirePermission("inscriptions:write");
+  if (!guard.ok) return guard.response;
+
   try {
     const { id } = await context.params;
 

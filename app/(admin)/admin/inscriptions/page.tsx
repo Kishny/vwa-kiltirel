@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connectToDatabase } from "@/lib/mongodb";
+import { getAdminSession } from "@/lib/admin-guard";
+import { sessionHasPermission } from "@/lib/permissions";
 import EventInscription from "@/models/EventInscription";
 import InscriptionActions from "@/components/admin/InscriptionActions";
 import {
@@ -71,6 +73,19 @@ export default async function AdminInscriptionsPage({
 }: {
   searchParams: SearchParams;
 }) {
+  // Les inscriptions portent des noms, des e-mails et des téléphones
+  // de participants : la session ne suffit pas, le rôle doit le
+  // permettre. La trésorerie n'y a pas accès.
+  const session = await getAdminSession();
+
+  if (!sessionHasPermission(session, "inscriptions:read")) {
+    return (
+      <div className="rounded-[1.5rem] border border-vwa-terracotta/25 bg-vwa-terracotta/5 p-6 text-sm text-vwa-terracotta">
+        Votre rôle ne donne pas accès aux inscriptions aux événements.
+      </div>
+    );
+  }
+
   const { status = "all", q = "" } = await searchParams;
 
   await connectToDatabase();

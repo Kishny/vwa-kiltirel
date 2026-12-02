@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import NewsletterSubscriber from "@/models/NewsletterSubscriber";
+import { requirePermission } from "@/lib/admin-guard";
 
 function escapeCsv(value: unknown) {
   const str = String(value ?? "");
@@ -11,6 +12,9 @@ function escapeCsv(value: unknown) {
 }
 
 export async function GET() {
+  const guard = await requirePermission("newsletter:read");
+  if (!guard.ok) return guard.response;
+
   try {
     await connectToDatabase();
 

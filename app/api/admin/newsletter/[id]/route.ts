@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
 import NewsletterSubscriber from "@/models/NewsletterSubscriber";
+import { requirePermission } from "@/lib/admin-guard";
 
 type RouteContext = {
   params: Promise<{
@@ -14,6 +15,9 @@ type PatchBody = {
 };
 
 export async function PATCH(request: Request, context: RouteContext) {
+  const guard = await requirePermission("newsletter:write");
+  if (!guard.ok) return guard.response;
+
   try {
     const { id } = await context.params;
 

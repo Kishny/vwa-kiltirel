@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import NewsletterSubscriber from "@/models/NewsletterSubscriber";
+import { requirePermission } from "@/lib/admin-guard";
 
 type SubscriberQuery = {
   email?: {
@@ -11,6 +12,9 @@ type SubscriberQuery = {
 };
 
 export async function GET(request: NextRequest) {
+  const guard = await requirePermission("newsletter:read");
+  if (!guard.ok) return guard.response;
+
   try {
     await connectToDatabase();
 

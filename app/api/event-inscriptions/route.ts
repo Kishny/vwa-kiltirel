@@ -5,6 +5,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import EventInscription from "@/models/EventInscription";
 import { sendBrevoMail } from "@/lib/mail";
 import { verifyAdminSession } from "@/lib/admin-session";
+import { sessionHasPermission } from "@/lib/permissions";
 
 function escapeHtml(str: string): string {
   return str
@@ -37,6 +38,15 @@ export async function GET(request: Request) {
     return NextResponse.json(
       { success: false, error: "Non autorisé." },
       { status: 401 }
+    );
+  }
+
+  // Les inscriptions contiennent des données personnelles de
+  // participants : la session ne suffit pas, le rôle doit le permettre.
+  if (!sessionHasPermission(session, "inscriptions:read")) {
+    return NextResponse.json(
+      { success: false, error: "Droits insuffisants." },
+      { status: 403 }
     );
   }
 
