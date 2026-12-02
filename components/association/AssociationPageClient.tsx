@@ -37,13 +37,6 @@ const bureau = [
     level: "main",
   },
   {
-    role: "Trésorier adjoint",
-    name: "Thiery GASPARD",
-    desc: "Assiste le trésorier dans la gestion financière, le suivi des comptes et la structuration budgétaire de l’association.",
-    image: "/images/bureau/thiery-gaspard.webp",
-    level: "secondary",
-  },
-  {
     role: "Secrétaire générale",
     name: "Stessy ARON VOLCY",
     desc: "Assure l’organisation administrative, le suivi et la fluidité des échanges internes.",
@@ -367,7 +360,9 @@ export default function AssociationPageClient() {
             </p>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mt-8">
+          {/* Quatre membres : deux colonnes donnent 2 × 2, là où trois
+              colonnes laissaient la dernière carte seule sur sa ligne. */}
+          <div className="grid gap-6 sm:grid-cols-2 mt-8">
             {bureau.map((member, index) => {
               const styles = bureauCardStyles(member.level);
               return (
