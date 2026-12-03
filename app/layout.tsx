@@ -5,6 +5,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SiteChrome from "@/components/layout/SiteChrome";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL, organizationSchema, webSiteSchema } from "@/lib/seo";
 
 export const viewport: Viewport = {
@@ -145,6 +146,12 @@ export default function RootLayout({
             cookie ni identifiant persistant. Aucune bannière de consentement
             n'est donc requise, et rien ne change pour la page RGPD. */}
         <Analytics />
+
+        {/* Temps de chargement réellement mesurés chez les visiteurs,
+            et non simulés : les Core Web Vitals pèsent sur le
+            référencement. Même principe que la mesure d'audience, sans
+            cookie ni identifiant. */}
+        <SpeedInsights />
 
       </body>
     </html>
