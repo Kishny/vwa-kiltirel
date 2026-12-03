@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SiteChrome from "@/components/layout/SiteChrome";
+import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL, organizationSchema, webSiteSchema } from "@/lib/seo";
 
 export const viewport: Viewport = {
@@ -139,6 +140,11 @@ export default function RootLayout({
         >
           {children}
         </SiteChrome>
+
+        {/* Mesure d'audience Vercel : pages vues et visiteurs, sans
+            cookie ni identifiant persistant. Aucune bannière de consentement
+            n'est donc requise, et rien ne change pour la page RGPD. */}
+        <Analytics />
 
       </body>
     </html>

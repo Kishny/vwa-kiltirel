@@ -38,6 +38,12 @@ yarn-error.log*
 .env.*.local
 .env.development
 .env.production
+# Toute copie ou sauvegarde d'un fichier d'environnement : sans ces
+# motifs, un .env.local.bak-2057 passait au travers et partait dans
+# un commit avec les clés dedans.
+.env.local.*
+.env*.bak*
+*.bak
 
 # vercel
 .vercel
