@@ -195,7 +195,11 @@ export default function Header() {
                           : "text-vwa-dark/72 hover:text-vwa-dark"
                       }`}
                     >
-                      {/* Fond animé du lien actif */}
+                      {/* Fond animé du lien actif, avec la lumière qui
+                          en fait le tour. Le dégradé conique tourne sous
+                          un masque : seul l'anneau de 1,5 px le laisse
+                          voir, d'où l'impression d'un point lumineux qui
+                          se déplace le long du bord. */}
                       {isActive && (
                         <motion.span
                           layoutId="header-active-pill"
@@ -204,13 +208,24 @@ export default function Header() {
                             stiffness: 380,
                             damping: 30,
                           }}
-                          className="absolute inset-0 rounded-full bg-white/78 shadow-[0_8px_18px_rgba(28,22,18,0.08)] ring-1 ring-black/5"
-                        />
+                          className="absolute inset-0 rounded-full shadow-[0_8px_18px_rgba(28,22,18,0.08)]"
+                        >
+                          <span className="absolute inset-0 overflow-hidden rounded-full">
+                            <span className="absolute left-1/2 top-1/2 h-[260%] w-[260%] -translate-x-1/2 -translate-y-1/2 animate-[spin_5s_linear_infinite] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_288deg,rgba(196,75,52,0.55)_318deg,#C78C3B_340deg,rgba(75,122,61,0.55)_354deg,transparent_360deg)] motion-reduce:animate-none" />
+                          </span>
+                          <span className="absolute inset-[1.5px] rounded-full bg-[#FBF8F3] ring-1 ring-black/[0.04]" />
+                        </motion.span>
                       )}
 
-                      {/* Fond au survol pour les liens non actifs */}
+                      {/* Survol des liens non actifs : lavis multicolore
+                          tiré de la charte, très peu opaque pour rester
+                          lisible sur le fond crème. */}
                       {!isActive && (
-                        <span className="absolute inset-0 rounded-full bg-white/0 opacity-0 transition-all duration-300 group-hover:bg-white/55 group-hover:opacity-100" />
+                        <>
+                          <span className="absolute inset-0 rounded-full bg-white/0 opacity-0 transition-all duration-300 group-hover:bg-white/55 group-hover:opacity-100" />
+                          <span className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(110deg,rgba(196,75,52,0.16),rgba(199,140,59,0.16),rgba(75,122,61,0.16),rgba(47,113,136,0.16))] opacity-0 blur-[0.5px] transition-opacity duration-300 group-hover:opacity-100" />
+                          <span className="pointer-events-none absolute inset-x-3 bottom-1 h-px origin-center scale-x-0 rounded-full bg-[linear-gradient(90deg,#C44B34,#C78C3B,#4B7A3D,#2F7188)] transition-transform duration-300 group-hover:scale-x-100" />
+                        </>
                       )}
 
                       <span className="relative z-10">{link.label}</span>
@@ -260,9 +275,19 @@ export default function Header() {
               >
                 <Link
                   href="/don"
-                  className="inline-flex min-w-[112px] items-center justify-center whitespace-nowrap rounded-full border border-vwa-dark/12 bg-white/70 px-4.5 py-2.5 text-xs font-medium text-vwa-dark shadow-sm transition-all duration-300 hover:border-vwa-accent/35 hover:bg-vwa-accent/5 hover:text-vwa-dark"
+                  className="group relative inline-flex min-w-[112px] items-center justify-center whitespace-nowrap rounded-full px-4.5 py-2.5 text-xs font-medium text-vwa-dark shadow-sm transition-all duration-300"
                 >
-                  Faire un don
+                  {/* Lumière au survol seulement : une animation qui
+                      tournerait en permanence dans l'en-tête, sur chaque
+                      page, fatiguerait plus qu'elle n'attirerait. */}
+                  <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <span className="absolute left-1/2 top-1/2 h-[280%] w-[280%] -translate-x-1/2 -translate-y-1/2 animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_292deg,rgba(196,75,52,0.6)_322deg,#C78C3B_345deg,transparent_360deg)] motion-reduce:animate-none" />
+                  </span>
+
+                  <span className="absolute inset-0 rounded-full border border-vwa-dark/12 transition-colors duration-300 group-hover:border-transparent" />
+                  <span className="absolute inset-[1.5px] rounded-full bg-[#FDFBF8] transition-colors duration-300 group-hover:bg-white" />
+
+                  <span className="relative z-10">Faire un don</span>
                 </Link>
               </motion.div>
 
@@ -274,10 +299,19 @@ export default function Header() {
               >
                 <Link
                   href="/devenir-membre"
-                  className="inline-flex min-w-[150px] items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-gradient-to-r from-vwa-accent to-vwa-primary px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_22px_rgba(199,140,59,0.22)] transition-all duration-300 hover:shadow-[0_14px_28px_rgba(199,140,59,0.28)]"
+                  className="group relative inline-flex min-w-[150px] items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_22px_rgba(199,140,59,0.22)] transition-all duration-300 hover:shadow-[0_14px_28px_rgba(199,140,59,0.28)]"
                 >
-                  <SparklesIcon className="h-4 w-4 shrink-0" />
-                  Devenir membre
+                  <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <span className="absolute left-1/2 top-1/2 h-[280%] w-[280%] -translate-x-1/2 -translate-y-1/2 animate-[spin_2.8s_linear_infinite] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_280deg,rgba(255,255,255,0.65)_315deg,#FFFFFF_342deg,transparent_360deg)] motion-reduce:animate-none" />
+                  </span>
+
+                  {/* Le dégradé de la charte est en retrait de 2 px :
+                      c'est cette marge qui laisse voir la lumière courir
+                      le long du bord. */}
+                  <span className="absolute inset-[2px] rounded-full bg-gradient-to-r from-vwa-accent to-vwa-primary" />
+
+                  <SparklesIcon className="relative z-10 h-4 w-4 shrink-0" />
+                  <span className="relative z-10">Devenir membre</span>
                 </Link>
               </motion.div>
 
