@@ -178,7 +178,7 @@ export default function AssociationPageClient({
 }) {
   return (
     <div
-      className={`${fontClass} relative ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] -mt-6 mb-[-5rem] overflow-hidden bg-[#FBF5EA] [&_.titre]:font-[var(--font-titre)]`}
+      className={`${fontClass} relative ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] -mt-6 mb-[-9rem] overflow-hidden pb-36 bg-white/45 [&_.titre]:font-[var(--font-titre)]`}
     >
       {/* ============================================================
           HERO
@@ -272,7 +272,7 @@ export default function AssociationPageClient({
       {/* ============================================================
           ORIGINE + SIGNIFICATION
           ========================================================== */}
-      <section id="origine" className="relative scroll-mt-24 bg-[#FBF5EA] py-14 sm:py-16">
+      <section id="origine" className="relative scroll-mt-24 py-14 sm:py-16">
         <div className="pointer-events-none absolute -left-10 bottom-0 hidden w-44 opacity-80 lg:block">
           <Image
             src={`${A}/ornements/palme-01.webp`}
@@ -359,7 +359,7 @@ export default function AssociationPageClient({
       {/* ============================================================
           MISSION & VISION
           ========================================================== */}
-      <section className="relative overflow-hidden bg-[#FDF8EE] py-14">
+      <section className="relative overflow-hidden bg-white/35 py-14">
         <div className="pointer-events-none absolute -right-6 bottom-0 hidden w-[30%] max-w-[380px] opacity-90 lg:block">
           <Image
             src={`${A}/ornements/coucher-soleil.webp`}
@@ -467,7 +467,7 @@ export default function AssociationPageClient({
       {/* ============================================================
           DOMAINES D'INTERVENTION
           ========================================================== */}
-      <section className="bg-[#FBF5EA] py-14">
+      <section className="py-14">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2.6fr)]">
           <Reveal>
             <h2 className="titre text-[1.9rem] font-bold leading-tight text-[#7E3214]">
@@ -576,7 +576,7 @@ export default function AssociationPageClient({
       {/* ============================================================
           ÉQUIPE + TOURS
           ========================================================== */}
-      <section className="bg-[#FBF5EA] py-14">
+      <section className="py-14">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <Reveal>
             <h2 className="titre text-[1.9rem] font-bold text-[#7E3214]">
@@ -665,7 +665,7 @@ export default function AssociationPageClient({
       {/* ============================================================
           APPELS À L'ENGAGEMENT
           ========================================================== */}
-      <section className="bg-[#FBF5EA] px-5 pb-16 sm:px-8">
+      <section className="px-5 pb-16 sm:px-8">
         <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {engagements.map((item, i) => (
             <Reveal key={item.titre} delay={0.06 * i}>
