@@ -1,6 +1,65 @@
 import type { Metadata } from "next";
-import AssociationPageClient from "@/components/association/AssociationPageClient";
+import { Playfair_Display } from "next/font/google";
+import AssociationPageClient, {
+  type ProjetCard,
+} from "@/components/association/AssociationPageClient";
 import { CONTACTS } from "@/lib/contacts";
+import { getPublicEvents } from "@/lib/events-repository";
+
+/**
+ * Les six projets mis en avant renvoient à des événements réels. Le
+ * visuel vient du dossier d'assets, le titre et le descriptif de la
+ * base : modifier une fiche dans l'administration met la page à jour
+ * sans toucher au code.
+ */
+const PROJETS_EN_AVANT: { slug: string; image: string }[] = [
+  { slug: "racines-vibrations", image: "/images/association/projets/racines-vibrations.webp" },
+  { slug: "lang-tambour", image: "/images/association/projets/lang-tambour.webp" },
+  { slug: "saveurs-savoirs", image: "/images/association/projets/saveurs-savoirs.webp" },
+  { slug: "kreol-night-1", image: "/images/association/projets/kreyol-night.webp" },
+  { slug: "souvenirs-iles", image: "/images/association/projets/souvenirs-iles.webp" },
+  { slug: "memoires-vivantes", image: "/images/association/projets/memoires-vivantes.webp" },
+];
+
+/**
+ * Les titres de la maquette sont en serif à fort contraste. Le reste du
+ * site n'embarque aucune police personnalisée : celle-ci est donc
+ * chargée ici seulement, exposée en variable CSS et appliquée sur le
+ * conteneur de la page. Aucune autre page n'en paie le coût.
+ */
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-titre",
+  weight: ["600", "700"],
+});
+
+/** Régénérée avec la programmation, comme les pages d'événements. */
+export const revalidate = 300;
+
+async function loadProjets(): Promise<ProjetCard[]> {
+  try {
+    const events = await getPublicEvents();
+    const bySlug = new Map(events.map((event) => [event.slug, event]));
+
+    // Un projet dont la fiche a été dépubliée disparaît simplement de
+    // la grille : pas de carte qui mène à une page absente.
+    return PROJETS_EN_AVANT.flatMap(({ slug, image }) => {
+      const event = bySlug.get(slug);
+      if (!event) return [];
+
+      return [{
+        slug,
+        image,
+        title: event.title,
+        description: event.shortDescription || event.category || "",
+      }];
+    });
+  } catch (error) {
+    console.error("/association : projets indisponibles", error);
+    return [];
+  }
+}
 
 // ============================================
 // MÉTADONNÉES SEO COMPLÈTES
@@ -171,7 +230,8 @@ function generateBreadcrumbSchema() {
   };
 }
 
-export default function AssociationPage() {
+export default async function AssociationPage() {
+  const projets = await loadProjets();
   const organizationSchema = generateOrganizationSchema();
   const webpageSchema = generateWebPageSchema();
   const breadcrumbSchema = generateBreadcrumbSchema();
@@ -193,7 +253,7 @@ export default function AssociationPage() {
       />
 
       {/* Client Component avec animations */}
-      <AssociationPageClient />
+      <AssociationPageClient projets={projets} fontClass={playfair.variable} />
     </>
   );
 }

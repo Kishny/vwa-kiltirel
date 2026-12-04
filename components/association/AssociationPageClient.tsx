@@ -2,499 +2,697 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import {
-  HeartIcon,
-  SparklesIcon,
-  UserGroupIcon,
-  GlobeAltIcon,
-  MapPinIcon,
-  ArrowRightIcon,
-  CheckBadgeIcon,
-} from "@heroicons/react/24/outline";
+import { motion, useReducedMotion } from "framer-motion";
+import type { ReactNode } from "react";
 
-const bureau = [
-  {
-    role: "Présidente",
-    name: "Maud ARON",
-    desc: "Pilote la dynamique globale de l’association avec une vision humaine, culturelle et fédératrice.",
-    image: "/membres-bureau/presidente.jpg",
-    level: "main",
-  },
-  {
-    role: "Co-président",
-    name: "Jean VOLCY",
-    desc: "Contribue à la stratégie, au développement des projets et à l’identité numérique de Vwa Kiltirèl.",
-    image: "/membres-bureau/co-president.jpg",
-    level: "main",
-  },
-  {
-    role: "Trésorier",
-    name: "Joseph ABENA",
-    desc: "Veille à la bonne gestion financière et à la solidité des actions portées par l’association.",
-    image: "/membres-bureau/tresorier.jpg",
-    level: "main",
-  },
-  {
-    role: "Secrétaire générale",
-    name: "Stessy ARON VOLCY",
-    desc: "Assure l’organisation administrative, le suivi et la fluidité des échanges internes.",
-    image: "/membres-bureau/secretaire.jpg",
-    level: "main",
-  },
-] as const;
+/**
+ * Page L'association — refonte de décembre, d'après la maquette.
+ *
+ * Les visuels viennent de public/images/association. Les six projets
+ * sont reçus en props : ils proviennent de la base, pas du code, pour
+ * qu'une correction faite dans l'administration se répercute ici.
+ *
+ * L'en-tête et le pied de page du site restent inchangés : la
+ * navigation de la maquette sera traitée séparément.
+ */
+
+const A = "/images/association";
+
+export type ProjetCard = {
+  slug: string;
+  image: string;
+  title: string;
+  description: string;
+};
+
+/* ====================================================================
+   DONNÉES
+   ================================================================== */
 
 const valeurs = [
   {
-    title: "Transmission",
-    text: "Préserver et faire circuler les héritages culturels afro-descendants, créoles et caribéens à travers des expériences vivantes.",
-    icon: SparklesIcon,
-    color: "vwa-accent",
+    titre: "Transmission",
+    texte: "Relier les générations et faire vivre la mémoire.",
+    icone: `${A}/icones/transmission.webp`,
   },
   {
-    title: "Lien humain",
-    text: "Créer des espaces où les générations, les familles, les artistes et les publics se rencontrent réellement.",
-    icon: HeartIcon,
-    color: "vwa-primary",
+    titre: "Partage",
+    texte: "Créer du lien et favoriser les rencontres.",
+    icone: `${A}/icones/partage.webp`,
   },
   {
-    title: "Collectif",
-    text: "Faire émerger des projets qui se construisent avec les autres, jamais à distance des réalités humaines et locales.",
-    icon: UserGroupIcon,
-    color: "vwa-terracotta",
+    titre: "Diversité",
+    texte: "Célébrer la richesse de nos cultures.",
+    icone: `${A}/icones/diversite.webp`,
   },
   {
-    title: "Ouverture",
-    text: "Valoriser une culture enracinée et vivante, tout en restant ouverte au dialogue, au partage et à la création contemporaine.",
-    icon: GlobeAltIcon,
-    color: "vwa-blueSoft",
+    titre: "Respect",
+    texte: "Valoriser les personnes, les histoires et les héritages.",
+    icone: `${A}/icones/respect.webp`,
   },
 ];
 
-const timeline = [
+const domaines = [
+  { titre: "Danse &\npercussions", image: `${A}/domaines/danse-percussions.webp` },
+  { titre: "Musique &\nrythmes", image: `${A}/domaines/musique-rythmes.webp` },
+  { titre: "Patrimoine\nvestimentaire", image: `${A}/domaines/patrimoine-vestimentaire.webp` },
+  { titre: "Mémoire &\ntransmission", image: `${A}/domaines/memoire-transmission.webp` },
+  { titre: "Gastronomie &\nsavoir-faire", image: `${A}/domaines/gastronomie-savoir-faire.webp` },
+  { titre: "Actions\nintergénérationnelles", image: `${A}/domaines/actions-intergenerationnelles.webp` },
+  { titre: "Événements\nculturels", image: `${A}/domaines/evenements-culturels.webp` },
+];
+
+const bureau = [
   {
-    year: "2025",
-    title: "Naissance de Vwa Kiltirèl",
-    text: "Création de l’association avec une volonté claire : faire vibrer les cultures afro-caribéennes à Tours à travers des événements, ateliers et moments de transmission.",
+    nom: "Maud ARON",
+    role: "Présidente",
+    texte: "Vision, représentation et gouvernance.",
+    photo: "/membres-bureau/presidente.jpg",
   },
   {
-    year: "2025",
-    title: "Premiers formats & premières rencontres",
-    text: "Mise en place des premiers événements, expérimentation de formats intimistes, familiaux et culturels.",
+    nom: "Jean VOLCY",
+    role: "Coprésident",
+    texte: "Stratégie, développement et innovation.",
+    photo: "/membres-bureau/co-president.jpg",
   },
   {
-    year: "2026",
-    title: "Structuration de l’identité",
-    text: "Développement d’une présence digitale, clarification de la ligne artistique et culturelle, et montée en qualité de l’expérience proposée.",
+    nom: "Stessy ARON VOLCY",
+    role: "Secrétaire générale",
+    texte: "Administration et coordination associative.",
+    photo: "/membres-bureau/secretaire.jpg",
   },
   {
-    year: "À venir",
-    title: "Déploiement de nouveaux projets",
-    text: "Développement de partenariats, programmation enrichie, médiathèque, adhésion, dons et parcours membres plus complets.",
+    nom: "Joseph ABENA",
+    role: "Trésorier",
+    texte: "Gestion financière et suivi budgétaire.",
+    photo: "/membres-bureau/tresorier.jpg",
   },
 ];
 
-const reperes = [
-  { value: "Tours", label: "Ancrage territorial", icon: MapPinIcon },
-  // Déduit du tableau ci-dessus : écrit en dur, ce chiffre annonçait
-  // encore cinq membres après le départ du cinquième.
-  { value: String(bureau.length), label: "Membres du bureau", icon: UserGroupIcon },
-  { value: "Afro-caribéen", label: "Univers culturel", icon: GlobeAltIcon },
-  { value: "Humain", label: "Esprit du projet", icon: HeartIcon },
+const engagements = [
+  {
+    titre: "Devenir adhérent",
+    texte: "Soutenez nos actions et participez à la vie de l'association.",
+    href: "/devenir-membre",
+    icone: `${A}/icones/adherents.webp`,
+    fond: "bg-[#B94A2C]",
+  },
+  {
+    titre: "Devenir bénévole",
+    texte: "Partagez votre temps, vos compétences et vos idées.",
+    href: "/contact",
+    icone: `${A}/icones/benevolat.webp`,
+    fond: "bg-[#4A6B30]",
+  },
+  {
+    titre: "Devenir partenaire",
+    texte: "Construisons ensemble des projets culturels durables.",
+    href: "/partenaires-mecenes",
+    icone: `${A}/icones/partenaires.webp`,
+    fond: "bg-[#C08A2A]",
+  },
+  {
+    titre: "Faire un don",
+    texte: "Contribuez au développement de nos actions culturelles.",
+    href: "/don",
+    icone: `${A}/icones/don.webp`,
+    fond: "bg-[#1C6064]",
+  },
 ];
 
-function bureauCardStyles(level: "main" | "secondary") {
-  if (level === "main") {
-    return {
-      badge:
-        "bg-gradient-to-r from-vwa-dark to-vwa-primary text-white border-none",
-      ring: "ring-vwa-accent/40",
-      glow: "bg-vwa-accent/12",
-      label: "Membre principal",
-      gradient: "from-vwa-primary/5 to-vwa-accent/5",
-    };
-  }
+/* ====================================================================
+   OUTILS
+   ================================================================== */
 
-  return {
-    badge: "bg-white/80 text-vwa-dark border border-vwa-dark/10",
-    ring: "ring-vwa-primary/25",
-    glow: "bg-vwa-primary/10",
-    label: "Fonction d’appui",
-    gradient: "from-vwa-background to-white",
-  };
-}
-
-// Composant d'animation section
-const SectionWrapper = ({
+/** Apparition au défilement, neutralisée si l'on réduit les animations. */
+function Reveal({
   children,
   delay = 0,
+  className = "",
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   delay?: number;
-}) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.2 });
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+
+  if (reduce) return <div className={className}>{children}</div>;
 
   return (
     <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-      transition={{ duration: 0.6, delay }}
+      className={className}
+      initial={{ opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
   );
-};
+}
 
-export default function AssociationPageClient() {
+function Fleche({ className = "" }: { className?: string }) {
   return (
-    <>
+    <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden>
+      <path
+        d="M4 10h11M11 5.5 15.5 10 11 14.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        {/* ==================== HERO SECTION PREMIUM ==================== */}
-        <SectionWrapper>
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-vwa-background/30 shadow-2xl">
-            <div className="absolute inset-0">
-              <div className="absolute -right-32 -top-32 h-64 w-64 rounded-full bg-vwa-accent/8 blur-3xl" />
-              <div className="absolute -bottom-32 -left-32 h-64 w-64 rounded-full bg-vwa-primary/8 blur-3xl" />
-            </div>
+/* ====================================================================
+   PAGE
+   ================================================================== */
 
-            <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] p-8 lg:p-12">
-              <div className="space-y-6">
-                <div className="inline-flex items-center gap-3">
-                  <div className="h-px w-8 bg-gradient-to-r from-transparent to-vwa-accent/60" />
-                  <span className="text-[11px] font-medium tracking-[0.25em] text-vwa-accent/80 uppercase">
-                    L'association
-                  </span>
-                  <div className="h-px w-8 bg-gradient-to-l from-transparent to-vwa-accent/60" />
-                </div>
-
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-vwa-dark">
-                  Une association culturelle
-                  <span className="block text-vwa-primary/70 mt-2">
-                    pensée pour transmettre, relier et faire vibrer
-                  </span>
-                </h1>
-
-                <p className="text-sm sm:text-base text-vwa-dark/70 leading-relaxed max-w-xl">
-                  Vwa Kiltirèl est une association culturelle et événementielle
-                  basée à Tours, créée pour mettre en lumière les cultures afro
-                  & afro-descendantes, créoles et caribéennes à travers des
-                  expériences sensibles, humaines et exigeantes.
-                </p>
-
-                <p className="text-sm text-vwa-dark/60 leading-relaxed max-w-xl">
-                  Plus qu'une programmation, nous construisons des espaces de
-                  rencontre, de mémoire, de fête, de transmission et de
-                  création.
-                </p>
-
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Link
-                    href="/evenements"
-                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-vwa-primary to-vwa-dark px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5"
-                  >
-                    Voir les événements
-                    <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                  <Link
-                    href="/devenir-membre"
-                    className="inline-flex items-center gap-2 rounded-full border border-vwa-dark/15 bg-white px-6 py-3 text-sm font-medium text-vwa-dark/80 shadow-sm transition-all duration-300 hover:border-vwa-primary/40 hover:bg-vwa-primary/5 hover:text-vwa-primary"
-                  >
-                    Devenir membre
-                  </Link>
-                </div>
-
-                {/* Stats */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
-                  {reperes.map((item) => (
-                    <div
-                      key={item.label}
-                      className="group rounded-xl border border-vwa-dark/8 bg-white/80 p-3 text-center transition-all duration-300 hover:shadow-md hover:-translate-y-1"
-                    >
-                      <item.icon className="h-5 w-5 text-vwa-accent mx-auto mb-2 transition-transform group-hover:scale-110" />
-                      <p className="text-lg font-bold text-vwa-dark">
-                        {item.value}
-                      </p>
-                      <p className="text-[10px] font-medium text-vwa-dark/50 uppercase tracking-wide">
-                        {item.label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="relative h-[300px] lg:h-auto rounded-2xl overflow-hidden">
-                <Image
-                  src="/images/actualites/cover-1.webp"
-                  alt="Vwa Kiltirèl - Association culturelle à Tours"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 rounded-full bg-black/40 backdrop-blur-sm px-3 py-1 text-[10px] font-medium text-white/90">
-                  Tours • Culture • Transmission
-                </div>
-              </div>
-            </div>
-          </div>
-        </SectionWrapper>
-
-        {/* ==================== MISSION & VISION ==================== */}
-        <div className="grid gap-6 lg:grid-cols-2 mt-12">
-          <SectionWrapper delay={0.1}>
-            <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-white to-vwa-background/20 p-8 shadow-lg border border-vwa-dark/8 hover:shadow-xl transition-all duration-300">
-              <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-vwa-accent/5 blur-2xl" />
-              <div className="relative flex items-start gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-vwa-primary/10 to-vwa-accent/10">
-                  <SparklesIcon className="h-6 w-6 text-vwa-accent" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-vwa-accent/70">
-                    Notre mission
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-vwa-dark/75">
-                    Faire vivre, découvrir et transmettre les cultures afro &
-                    afro-descendantes, créoles et caribéennes à travers des
-                    événements, ateliers, rencontres et expériences collectives
-                    à forte dimension humaine.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </SectionWrapper>
-
-          <SectionWrapper delay={0.15}>
-            <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-white to-vwa-background/20 p-8 shadow-lg border border-vwa-dark/8 hover:shadow-xl transition-all duration-300">
-              <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-vwa-primary/5 blur-2xl" />
-              <div className="relative flex items-start gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-vwa-primary/10 to-vwa-accent/10">
-                  <GlobeAltIcon className="h-6 w-6 text-vwa-primary" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-vwa-primary/70">
-                    Notre vision
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-vwa-dark/75">
-                    Construire une présence culturelle forte, sensible et
-                    contemporaine à Tours et ailleurs, capable de rassembler
-                    différents publics autour d'une mémoire vivante, d'une
-                    créativité assumée et d'un esprit profondément fédérateur.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </SectionWrapper>
+export default function AssociationPageClient({
+  projets,
+  fontClass = "",
+}: {
+  projets: ProjetCard[];
+  fontClass?: string;
+}) {
+  return (
+    <div
+      className={`${fontClass} relative ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] -mt-6 mb-[-5rem] overflow-hidden bg-[#FBF5EA] [&_.titre]:font-[var(--font-titre)]`}
+    >
+      {/* ============================================================
+          HERO
+          ========================================================== */}
+      <section className="relative isolate overflow-hidden bg-[#8C3A17]">
+        <div className="absolute inset-0">
+          <Image
+            src={`${A}/images/hero-danse-creole.webp`}
+            alt="Danseuse en costume créole lors d'un événement Vwa Kiltirèl"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[70%_center]"
+          />
+          {/* Dégradé du brun vers la photo : le texte doit rester
+              lisible quelle que soit la largeur de l'écran. */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#7E3214] via-[#7E3214]/92 to-transparent sm:to-[#7E3214]/10" />
         </div>
 
-        {/* ==================== NOS VALEURS ==================== */}
-        <SectionWrapper delay={0.2}>
-          <div className="mt-12 text-center">
-            <div className="inline-flex items-center gap-3 mb-4">
-              <div className="h-px w-8 bg-gradient-to-r from-transparent to-vwa-accent/60" />
-              <span className="text-[11px] font-medium tracking-[0.25em] text-vwa-accent/80 uppercase">
-                Notre ADN
-              </span>
-              <div className="h-px w-8 bg-gradient-to-l from-transparent to-vwa-accent/60" />
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-vwa-dark mb-2">
-              Nos valeurs
-            </h2>
-            <p className="text-sm text-vwa-dark/60 max-w-2xl mx-auto">
-              Ce qui guide chaque projet, chaque rencontre et chaque expérience
-              Vwa Kiltirèl.
+        {/* Frise géométrique du bord gauche */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[52px] opacity-70 lg:block">
+          <Image
+            src={`${A}/ornements/motif-vertical.webp`}
+            alt=""
+            fill
+            sizes="52px"
+            className="object-cover"
+          />
+        </div>
+
+        <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24 lg:pl-24">
+          <Reveal className="max-w-xl">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#F3D9A8]">
+              Vwa Kiltirèl — Association culturelle à Tours
             </p>
-          </div>
+            <span className="mt-4 block h-px w-24 bg-[#E8B55F]/70" />
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 mt-8">
-            {valeurs.map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 * index }}
-                  className="group relative overflow-hidden rounded-xl bg-white/90 p-6 text-center shadow-md border border-vwa-dark/8 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-                >
-                  <div
-                    className={`absolute inset-0 bg-gradient-to-br from-${item.color}/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
-                  />
-                  <div className="relative">
-                    <div
-                      className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-${item.color}/10 to-${item.color}/5 mb-4 mx-auto`}
-                    >
-                      <Icon className={`h-7 w-7 text-${item.color}`} />
-                    </div>
-                    <h3 className="text-base font-bold text-vwa-dark mb-2">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-vwa-dark/65 leading-relaxed">
-                      {item.text}
-                    </p>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </SectionWrapper>
+            <h1 className="mt-6 titre text-[2.6rem] font-bold leading-[1.08] text-white sm:text-[3.4rem]">
+              Nos racines.
+              <br />
+              Nos cultures.
+              <br />
+              Notre avenir.
+            </h1>
 
-        {/* ==================== LE BUREAU ==================== */}
-        <SectionWrapper delay={0.25}>
-          <div className="mt-12 text-center">
-            <div className="inline-flex items-center gap-3 mb-4">
-              <div className="h-px w-8 bg-gradient-to-r from-transparent to-vwa-accent/60" />
-              <span className="text-[11px] font-medium tracking-[0.25em] text-vwa-accent/80 uppercase">
-                L'équipe
-              </span>
-              <div className="h-px w-8 bg-gradient-to-l from-transparent to-vwa-accent/60" />
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-vwa-dark mb-2">
-              Le bureau
-            </h2>
-            <p className="text-sm text-vwa-dark/60 max-w-2xl mx-auto">
-              Les personnes qui portent, structurent et accompagnent les projets
-              au quotidien.
+            <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-[#F6E7D2]">
+              Faire vivre les héritages africains, afro-descendants, créoles et
+              caribéens, rapprocher les générations et construire ensemble une
+              culture vivante, ouverte et partagée.
             </p>
-          </div>
 
-          {/* Quatre membres : deux colonnes donnent 2 × 2, là où trois
-              colonnes laissaient la dernière carte seule sur sa ligne. */}
-          <div className="grid gap-6 sm:grid-cols-2 mt-8">
-            {bureau.map((member, index) => {
-              const styles = bureauCardStyles(member.level);
-              return (
-                <motion.div
-                  key={`${member.role}-${member.name}`}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.05 * index }}
-                  className="group relative overflow-hidden rounded-xl bg-white/90 p-6 shadow-lg border border-vwa-dark/8 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-                >
-                  <div
-                    className={`absolute inset-0 bg-gradient-to-br ${styles.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
-                  />
-                  <div className="relative flex items-start gap-4">
-                    <div className="relative">
-                      <div className="absolute -inset-1 rounded-xl bg-gradient-to-br from-vwa-accent/30 to-vwa-primary/20 opacity-0 blur-md group-hover:opacity-100 transition-opacity duration-300" />
-                      <div className="relative h-20 w-20 overflow-hidden rounded-xl border border-vwa-dark/10">
-                        <Image
-                          src={member.image}
-                          alt={member.name}
-                          width={80}
-                          height={80}
-                          className="object-cover"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex flex-wrap items-center gap-2 mb-2">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${styles.badge}`}
-                        >
-                          {member.role}
-                        </span>
-                      </div>
-                      <h3 className="text-base font-bold text-vwa-dark">
-                        {member.name}
-                      </h3>
-                      <p className="text-xs text-vwa-dark/60 mt-2 leading-relaxed">
-                        {member.desc}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </SectionWrapper>
-
-        {/* ==================== TIMELINE ==================== */}
-        <SectionWrapper delay={0.3}>
-          <div className="mt-12 text-center">
-            <div className="inline-flex items-center gap-3 mb-4">
-              <div className="h-px w-8 bg-gradient-to-r from-transparent to-vwa-accent/60" />
-              <span className="text-[11px] font-medium tracking-[0.25em] text-vwa-accent/80 uppercase">
-                Notre histoire
-              </span>
-              <div className="h-px w-8 bg-gradient-to-l from-transparent to-vwa-accent/60" />
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-vwa-dark mb-2">
-              Notre trajectoire
-            </h2>
-            <p className="text-sm text-vwa-dark/60 max-w-2xl mx-auto">
-              Les étapes qui structurent l'évolution de Vwa Kiltirèl.
-            </p>
-          </div>
-
-          <div className="relative mt-8 space-y-4 pl-6">
-            <div className="absolute left-[15px] top-2 bottom-2 w-px bg-gradient-to-b from-vwa-accent/50 via-vwa-primary/30 to-transparent" />
-            {timeline.map((item, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.05 * index }}
-                className="relative rounded-xl bg-white/90 p-5 shadow-md border border-vwa-dark/8 hover:shadow-lg transition-all duration-300"
+            <div className="mt-8 flex flex-wrap gap-3.5">
+              <Link
+                href="#origine"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[#C8912E] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-black/15 transition hover:bg-[#b67f22]"
               >
-                <div className="absolute -left-[23px] top-5 flex h-4 w-4 items-center justify-center rounded-full bg-vwa-accent ring-4 ring-white shadow-sm" />
-                <div className="space-y-2">
-                  <span className="inline-flex rounded-full bg-gradient-to-r from-vwa-dark to-vwa-primary px-3 py-1 text-[10px] font-bold text-white">
-                    {item.year}
-                  </span>
-                  <h3 className="text-base font-bold text-vwa-dark">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-vwa-dark/65 leading-relaxed">
-                    {item.text}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </SectionWrapper>
-
-        {/* ==================== CTA FINAL ==================== */}
-        <SectionWrapper delay={0.35}>
-          <div className="relative mt-12 overflow-hidden rounded-2xl bg-gradient-to-br from-vwa-dark to-vwa-primary p-8 text-center shadow-2xl">
-            <div className="absolute inset-0">
-              <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-              <div className="absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-vwa-accent/20 blur-3xl" />
+                Découvrir notre histoire
+                <Fleche className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                href="/devenir-membre"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-white/95 px-6 py-3 text-sm font-semibold text-[#7E3214] shadow-lg shadow-black/10 transition hover:bg-white"
+              >
+                Rejoindre l&apos;association
+                <Fleche className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
             </div>
-            <div className="relative">
-              <CheckBadgeIcon className="h-12 w-12 text-vwa-accent mx-auto mb-4" />
-              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3">
-                Envie de soutenir, participer ou construire quelque chose avec
-                nous ?
-              </h2>
-              <p className="text-sm text-white/80 max-w-2xl mx-auto mb-6">
-                Que ce soit par une adhésion, un don, une collaboration ou une
-                simple prise de contact, chaque lien compte dans la construction
-                de cette aventure collective.
+
+            <ul className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-[#F3D9A8]">
+              {["Héritage culturel", "Transmission", "Partage", "Diversité"].map(
+                (mot, i) => (
+                  <li key={mot} className="flex items-center gap-3">
+                    {i > 0 && (
+                      <span className="h-1 w-1 rounded-full bg-[#E8B55F]/70" />
+                    )}
+                    {mot}
+                  </li>
+                )
+              )}
+            </ul>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ============================================================
+          ORIGINE + SIGNIFICATION
+          ========================================================== */}
+      <section id="origine" className="relative scroll-mt-24 bg-[#FBF5EA] py-14 sm:py-16">
+        <div className="pointer-events-none absolute -left-10 bottom-0 hidden w-44 opacity-80 lg:block">
+          <Image
+            src={`${A}/ornements/palme-01.webp`}
+            alt=""
+            width={300}
+            height={263}
+            className="h-auto w-full"
+          />
+        </div>
+
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)_minmax(0,1fr)]">
+          <Reveal>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] shadow-[0_18px_40px_rgba(90,45,20,0.16)] lg:aspect-[3/4]">
+              <Image
+                src={`${A}/images/histoire-transmission.webp`}
+                alt="Transmission entre générations au sein de Vwa Kiltirèl"
+                fill
+                sizes="(max-width: 1024px) 100vw, 300px"
+                className="object-cover"
+              />
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.08} className="self-center">
+            <h2 className="titre text-3xl font-bold text-[#7E3214] sm:text-[2.1rem]">
+              L&apos;origine de l&apos;association
+            </h2>
+            <span className="mt-3 block h-[3px] w-16 rounded-full bg-[#C8912E]" />
+
+            <p className="mt-5 text-[15px] leading-[1.75] text-vwa-dark/80">
+              Vwa Kiltirèl est née à Tours d&apos;une volonté commune : créer un
+              espace de rencontre, de transmission et de valorisation des
+              cultures africaines, afro-descendantes, créoles et caribéennes.
+              Portée par des passionnés de culture, de patrimoine et de lien
+              social, l&apos;association répond à un besoin : faire vivre nos
+              héritages dans la diversité du territoire tourangeau.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.16}>
+            <div className="relative overflow-hidden rounded-[1.5rem] bg-[#FDF6E7] p-6 shadow-[0_14px_34px_rgba(90,45,20,0.10)] ring-1 ring-[#C8912E]/15">
+              <div className="pointer-events-none absolute -right-6 -top-4 w-28 opacity-90">
+                <Image
+                  src={`${A}/ornements/hibiscus.webp`}
+                  alt=""
+                  width={293}
+                  height={242}
+                  className="h-auto w-full"
+                />
+              </div>
+
+              <h3 className="titre relative text-xl font-bold leading-snug text-[#7E3214]">
+                Que signifie
+                <br />
+                «&nbsp;Vwa Kiltirèl&nbsp;» ?
+              </h3>
+
+              <p className="relative mt-4 text-[14px] leading-[1.7] text-vwa-dark/80">
+                En créole, «&nbsp;Vwa&nbsp;» signifie la voix,
+                l&apos;expression, la parole. «&nbsp;Kiltirèl&nbsp;» renvoie à
+                la culture, aux patrimoines et aux savoir-faire. Vwa Kiltirèl,
+                c&apos;est donc la{" "}
+                <strong className="font-semibold text-[#B94A2C]">
+                  voix des cultures
+                </strong>
+                , un espace pour les faire entendre, les partager et les
+                transmettre.
               </p>
-              <div className="flex flex-wrap gap-4 justify-center">
-                <Link
-                  href="/devenir-membre"
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-vwa-dark shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5"
-                >
-                  Devenir membre
-                  <ArrowRightIcon className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-medium text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/20 hover:-translate-y-0.5"
-                >
-                  Nous contacter
-                </Link>
+
+              <div className="relative mt-5 flex justify-end">
+                <Image
+                  src={`${A}/ornements/tambour-hibiscus.webp`}
+                  alt=""
+                  width={700}
+                  height={853}
+                  className="h-28 w-auto object-contain"
+                />
               </div>
             </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ============================================================
+          MISSION & VISION
+          ========================================================== */}
+      <section className="relative overflow-hidden bg-[#FDF8EE] py-14">
+        <div className="pointer-events-none absolute -right-6 bottom-0 hidden w-[30%] max-w-[380px] opacity-90 lg:block">
+          <Image
+            src={`${A}/ornements/coucher-soleil.webp`}
+            alt=""
+            width={700}
+            height={217}
+            className="h-auto w-full"
+          />
+        </div>
+
+        <div className="relative mx-auto grid max-w-5xl gap-10 px-5 sm:px-8 md:grid-cols-2 md:gap-14 lg:max-w-4xl lg:pr-0">
+          {[
+            {
+              titre: "Notre mission",
+              icone: `${A}/icones/mission.webp`,
+              texte:
+                "Préserver, valoriser et transmettre les cultures africaines, afro-descendantes, créoles et caribéennes à travers des actions culturelles, artistiques, éducatives et intergénérationnelles.",
+            },
+            {
+              titre: "Notre vision",
+              icone: `${A}/icones/vision.webp`,
+              texte:
+                "Une société plus ouverte, inclusive et solidaire, où la diversité culturelle est reconnue comme une richesse pour le vivre-ensemble.",
+            },
+          ].map((bloc, i) => (
+            <Reveal key={bloc.titre} delay={i * 0.1}>
+              <div className={i === 1 ? "md:border-l md:border-[#C8912E]/25 md:pl-14" : ""}>
+                <div className="flex items-start gap-4">
+                  <Image
+                    src={bloc.icone}
+                    alt=""
+                    width={128}
+                    height={128}
+                    className="h-11 w-11 shrink-0"
+                  />
+                  <div>
+                    <h2 className="titre text-2xl font-bold text-[#7E3214]">
+                      {bloc.titre}
+                    </h2>
+                    <p className="mt-2.5 text-[14.5px] leading-[1.75] text-vwa-dark/80">
+                      {bloc.texte}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ============================================================
+          NOS VALEURS
+          ========================================================== */}
+      <section className="relative overflow-hidden bg-[#44562B] py-12 text-white">
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 opacity-25">
+          <Image
+            src={`${A}/ornements/motif-vertical.webp`}
+            alt=""
+            fill
+            sizes="64px"
+            className="object-cover"
+          />
+        </div>
+
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,2.4fr)] lg:pl-20">
+          <Reveal>
+            <h2 className="titre text-[2rem] font-bold leading-tight">
+              Nos valeurs
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-white/70">
+              Les fondements de notre engagement.
+            </p>
+          </Reveal>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+            {valeurs.map((valeur, i) => (
+              <Reveal key={valeur.titre} delay={0.06 * i}>
+                <div
+                  className={`text-center ${
+                    i > 0 ? "sm:border-l sm:border-white/15 sm:pl-6" : ""
+                  }`}
+                >
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/90 shadow-sm">
+                    <Image
+                      src={valeur.icone}
+                      alt=""
+                      width={128}
+                      height={128}
+                      className="h-7 w-7"
+                    />
+                  </span>
+                  <h3 className="titre mt-3 text-[17px] font-bold">
+                    {valeur.titre}
+                  </h3>
+                  <p className="mx-auto mt-1.5 max-w-[190px] text-[12.5px] leading-snug text-white/72">
+                    {valeur.texte}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
           </div>
-        </SectionWrapper>
-      </main>
-    </>
+        </div>
+      </section>
+
+      {/* ============================================================
+          DOMAINES D'INTERVENTION
+          ========================================================== */}
+      <section className="bg-[#FBF5EA] py-14">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2.6fr)]">
+          <Reveal>
+            <h2 className="titre text-[1.9rem] font-bold leading-tight text-[#7E3214]">
+              Nos domaines
+              <br />
+              d&apos;intervention
+            </h2>
+            <span className="mt-3 block h-[3px] w-14 rounded-full bg-[#C8912E]" />
+            <p className="mt-4 text-[14px] leading-relaxed text-vwa-dark/75">
+              Des actions variées pour faire vivre et rayonner nos cultures.
+            </p>
+          </Reveal>
+
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:grid-cols-7">
+            {domaines.map((domaine, i) => (
+              <Reveal key={domaine.titre} delay={0.04 * i}>
+                <figure className="text-center">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl shadow-[0_8px_20px_rgba(90,45,20,0.12)]">
+                    <Image
+                      src={domaine.image}
+                      alt=""
+                      fill
+                      sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 120px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <figcaption className="mt-2 whitespace-pre-line text-[11.5px] font-semibold leading-tight text-vwa-dark/85">
+                    {domaine.titre}
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================
+          PROJETS 2027
+          ========================================================== */}
+      {projets.length > 0 && (
+        <section className="relative overflow-hidden bg-[#5E2A12] py-14 text-white">
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-14 opacity-25">
+            <Image
+              src={`${A}/ornements/motif-vertical.webp`}
+              alt=""
+              fill
+              sizes="56px"
+              className="object-cover"
+            />
+          </div>
+
+          <div className="relative mx-auto grid max-w-6xl gap-9 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,2.3fr)] lg:pl-20">
+            <Reveal className="self-center">
+              <p className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#E8B55F]">
+                Programmation prévisionnelle 2027
+              </p>
+              <h2 className="titre mt-3 text-[2rem] font-bold leading-tight">
+                Nos projets 2027
+              </h2>
+              <p className="mt-3 text-[14px] leading-relaxed text-white/75">
+                Une année placée sous le signe de la découverte, de la
+                transmission et du partage culturel.
+              </p>
+
+              <Link
+                href="/evenements"
+                className="group mt-6 inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-[#C8912E] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#b67f22]"
+              >
+                Voir toute la programmation
+                <Fleche className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </Reveal>
+
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+              {projets.map((projet, i) => (
+                <Reveal key={projet.slug} delay={0.05 * i}>
+                  <Link
+                    href={`/evenements/${projet.slug}`}
+                    className="group block overflow-hidden rounded-xl bg-[#6E3418] shadow-[0_10px_24px_rgba(0,0,0,0.22)] ring-1 ring-white/8 transition hover:ring-[#E8B55F]/40"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <Image
+                        src={projet.image}
+                        alt=""
+                        fill
+                        sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 150px"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      />
+                    </div>
+                    <div className="p-2.5">
+                      <h3 className="text-[12.5px] font-bold leading-tight text-white">
+                        {projet.title}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-[10.5px] leading-snug text-white/60">
+                        {projet.description}
+                      </p>
+                    </div>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ============================================================
+          ÉQUIPE + TOURS
+          ========================================================== */}
+      <section className="bg-[#FBF5EA] py-14">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <Reveal>
+            <h2 className="titre text-[1.9rem] font-bold text-[#7E3214]">
+              L&apos;équipe de Vwa Kiltirèl
+            </h2>
+            <span className="mt-3 block h-[3px] w-14 rounded-full bg-[#C8912E]" />
+            <p className="mt-3 text-[13.5px] italic text-vwa-dark/65">
+              Un bureau engagé et complémentaire, au service d&apos;une ambition
+              culturelle commune.
+            </p>
+
+            <div className="mt-7 grid grid-cols-2 items-stretch gap-4 sm:grid-cols-4">
+              {bureau.map((membre, i) => (
+                <Reveal key={membre.role} delay={0.06 * i} className="h-full">
+                  <article className="flex h-full flex-col overflow-hidden rounded-[1.1rem] bg-white shadow-[0_10px_26px_rgba(90,45,20,0.10)] ring-1 ring-[#C8912E]/12">
+                    <div className="relative aspect-square overflow-hidden">
+                      <Image
+                        src={membre.photo}
+                        alt={`${membre.nom}, ${membre.role.toLowerCase()} de Vwa Kiltirèl`}
+                        fill
+                        sizes="(max-width: 640px) 45vw, 170px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="relative flex flex-1 flex-col p-3 pb-9 text-center">
+                      <h3 className="text-[13px] font-bold leading-tight text-vwa-dark">
+                        {membre.nom}
+                      </h3>
+                      <p className="mt-0.5 text-[11.5px] font-semibold text-[#B94A2C]">
+                        {membre.role}
+                      </p>
+                      <p className="mt-1.5 text-[11px] leading-snug text-vwa-dark/60">
+                        {membre.texte}
+                      </p>
+                      <span className="absolute bottom-2.5 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-[#C8912E]/15 text-[#C8912E]">
+                        <Fleche className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.12}>
+            <div className="relative overflow-hidden rounded-[1.4rem] bg-[#FDF6E7] shadow-[0_14px_34px_rgba(90,45,20,0.12)] ring-1 ring-[#C8912E]/15">
+              <div className="relative aspect-[16/10]">
+                <Image
+                  src={`${A}/images/tours-illustration.webp`}
+                  alt="Illustration de Tours et des bords de Loire"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 420px"
+                  className="object-cover"
+                />
+              </div>
+
+              <div className="p-6">
+                <h2 className="titre text-[1.6rem] font-bold leading-tight text-[#7E3214]">
+                  Tours et
+                  <br />
+                  la Touraine
+                </h2>
+                <p className="mt-3 text-[13.5px] leading-[1.7] text-vwa-dark/80">
+                  Implantée à Tours, Vwa Kiltirèl s&apos;inscrit pleinement dans
+                  la vie culturelle locale et contribue au dynamisme du
+                  territoire tourangeau, en tissant des liens entre les cultures
+                  d&apos;ici et d&apos;ailleurs.
+                </p>
+
+                <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#B94A2C] px-4 py-2 text-[12.5px] font-semibold text-white">
+                  <Image
+                    src={`${A}/icones/localisation.webp`}
+                    alt=""
+                    width={128}
+                    height={128}
+                    className="h-4 w-4"
+                  />
+                  Tours (37) — Touraine
+                </span>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ============================================================
+          APPELS À L'ENGAGEMENT
+          ========================================================== */}
+      <section className="bg-[#FBF5EA] px-5 pb-16 sm:px-8">
+        <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {engagements.map((item, i) => (
+            <Reveal key={item.titre} delay={0.06 * i}>
+              <Link
+                href={item.href}
+                className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-[1.1rem] ${item.fond} p-5 text-white shadow-[0_12px_28px_rgba(90,45,20,0.18)] transition-transform duration-300 hover:-translate-y-1`}
+              >
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <Image
+                      src={item.icone}
+                      alt=""
+                      width={128}
+                      height={128}
+                      className="h-7 w-7"
+                    />
+                    <h3 className="titre text-[1.15rem] font-bold">
+                      {item.titre}
+                    </h3>
+                  </div>
+                  <p className="mt-2.5 max-w-[88%] text-[12.5px] leading-snug text-white/85">
+                    {item.texte}
+                  </p>
+                </div>
+
+                <span className="mt-5 self-end flex h-7 w-7 items-center justify-center rounded-full bg-white/22 transition group-hover:bg-white/35">
+                  <Fleche className="h-4 w-4" />
+                </span>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

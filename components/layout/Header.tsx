@@ -116,7 +116,7 @@ export default function Header() {
           max-w-6xl donne plus d'espace horizontal que max-w-5xl.
           Cela évite que la navigation et les boutons soient trop serrés.
         */}
-        <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
           {/* Glow décoratif discret en arrière-plan du header */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-hidden">
             <div className="absolute left-0 top-0 h-16 w-16 rounded-full bg-vwa-primary/8 blur-2xl" />
@@ -127,7 +127,7 @@ export default function Header() {
             Conteneur principal.
             gap augmenté pour mieux respirer entre logo, navigation et actions.
           */}
-          <div className="relative flex h-16 items-center justify-between gap-6 sm:h-20 lg:gap-8">
+          <div className="relative flex h-16 items-center justify-between gap-4 sm:h-20 lg:gap-6">
             {/* Logo + nom de l'association */}
             <Link
               href="/"
@@ -176,7 +176,7 @@ export default function Header() {
               Navigation desktop.
               gap augmenté + px des liens augmenté pour un rendu plus aéré.
             */}
-            <nav className="hidden flex-1 items-center justify-center gap-2.5 text-[13px] md:flex lg:gap-4">
+            <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 text-[13px] xl:flex xl:gap-1.5">
               {navLinks.map((link, index) => {
                 const isActive = isActivePath(link.href);
 
@@ -189,7 +189,7 @@ export default function Header() {
                   >
                     <Link
                       href={link.href}
-                      className={`group relative inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-2.5 transition-all duration-300 lg:px-4 ${
+                      className={`group relative inline-flex items-center whitespace-nowrap rounded-full px-3 py-2.5 transition-all duration-300 ${
                         isActive
                           ? "font-semibold text-vwa-dark"
                           : "text-vwa-dark/72 hover:text-vwa-dark"
@@ -322,7 +322,7 @@ export default function Header() {
                 aria-label="Ouvrir le menu"
                 aria-expanded={isMobileMenuOpen}
                 whileTap={{ scale: 0.94 }}
-                className="relative inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-vwa-dark/10 bg-white/72 text-vwa-dark/80 shadow-[0_8px_20px_rgba(28,22,18,0.08)] transition-all duration-300 hover:border-vwa-accent/30 hover:bg-white hover:text-vwa-primary md:hidden"
+                className="relative inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-vwa-dark/10 bg-white/72 text-vwa-dark/80 shadow-[0_8px_20px_rgba(28,22,18,0.08)] transition-all duration-300 hover:border-vwa-accent/30 hover:bg-white hover:text-vwa-primary xl:hidden"
               >
                 {/* Reflet décoratif du bouton burger */}
                 <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/50 to-transparent" />
@@ -336,12 +336,17 @@ export default function Header() {
           {/* Petite barre visuelle sous le header quand l'utilisateur a scrollé */}
           <AnimatePresence>
             {!isMobileMenuOpen && isScrolled && (
+              /* Le décalage de centrage est porté par framer-motion (x)
+                 et non par une classe Tailwind : framer écrit sa propre
+                 propriété transform, qui écrase -translate-x-1/2. La
+                 barre se retrouvait alors calée 576 px trop à droite et
+                 débordait de la page. */
               <motion.div
-                initial={{ opacity: 0, scaleX: 0.85 }}
-                animate={{ opacity: 1, scaleX: 1 }}
-                exit={{ opacity: 0, scaleX: 0.85 }}
+                initial={{ opacity: 0, scaleX: 0.85, x: "-50%" }}
+                animate={{ opacity: 1, scaleX: 1, x: "-50%" }}
+                exit={{ opacity: 0, scaleX: 0.85, x: "-50%" }}
                 transition={{ duration: 0.25 }}
-                className="absolute bottom-0 left-1/2 h-px w-[90%] -translate-x-1/2 bg-gradient-to-r from-transparent via-vwa-accent/18 to-transparent"
+                className="absolute bottom-0 left-1/2 h-px w-[90%] bg-gradient-to-r from-transparent via-vwa-accent/18 to-transparent"
               />
             )}
           </AnimatePresence>

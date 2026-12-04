@@ -86,7 +86,7 @@ export default function MobileMenu({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] bg-vwa-dark/55 backdrop-blur-md md:hidden"
+            className="fixed inset-0 z-[90] bg-vwa-dark/55 backdrop-blur-md xl:hidden"
           />
 
           {/* Panel */}
@@ -95,7 +95,7 @@ export default function MobileMenu({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: "100%", opacity: 0.95 }}
             transition={{ duration: 0.35, ease: "easeOut" }}
-            className="fixed right-0 top-0 z-[95] flex h-[100dvh] w-full max-w-[92vw] flex-col overflow-hidden rounded-l-[2rem] border-l border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(245,238,228,0.96))] text-vwa-dark shadow-[-18px_0_50px_rgba(0,0,0,0.14)] backdrop-blur-2xl md:hidden"
+            className="fixed right-0 top-0 z-[95] flex h-[100dvh] w-full max-w-[92vw] flex-col overflow-hidden rounded-l-[2rem] border-l border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(245,238,228,0.96))] text-vwa-dark shadow-[-18px_0_50px_rgba(0,0,0,0.14)] backdrop-blur-2xl xl:hidden"
           >
             {/* Halo */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden">

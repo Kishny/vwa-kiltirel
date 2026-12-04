@@ -49,6 +49,10 @@ export default function SiteChrome({
       <div className="flex min-h-screen flex-col">
         {header}
 
+        {/* Pas d'overflow-x-hidden ici : il couperait les sections en
+            pleine largeur, qui sortent volontairement de la colonne au
+            moyen de marges négatives (ml-[calc(50%-50vw)]). Le
+            débordement horizontal est déjà bloqué sur <body>. */}
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-20 pt-6">
           {children}
         </main>

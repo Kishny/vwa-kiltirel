@@ -63,3 +63,7 @@ next-env.d.ts
 
 # turbopack cache
 .turbo/
+
+# Originaux haute définition des visuels (pack de la page Association).
+# Ils restent sur le poste, le site ne sert que les WebP optimisés.
+assets-sources/
