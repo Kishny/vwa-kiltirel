@@ -191,7 +191,13 @@ export default function AssociationPageClient({
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[70%_center]"
+            /* Ancrage en haut : la photo source est cadrée très serré,
+               le haut du foulard est à 2 % du bord. Sur un écran large,
+               le conteneur est bien plus allongé que le 16:9 de l'image,
+               donc object-cover rogne verticalement — centré, il coupait
+               la tête. En ancrant en haut, tout le rognage est pris sur
+               le bas de la robe, où il y a de la marge. */
+            className="object-cover object-[50%_top]"
           />
           {/* Dégradé du brun vers la photo : le texte doit rester
               lisible quelle que soit la largeur de l'écran. */}
