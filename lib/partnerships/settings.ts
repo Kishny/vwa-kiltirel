@@ -38,6 +38,13 @@ export type PartnershipSettingsShape = {
     suffix: string;
     isVisible: boolean;
   }[];
+  tiers: {
+    key: string;
+    name: string;
+    audience: string;
+    benefits: string[];
+    isVisible: boolean;
+  }[];
   taxNotice: string;
   taxEligibilityConfirmed: boolean;
 };
@@ -89,6 +96,7 @@ export async function getPartnershipSettings(): Promise<PartnershipSettingsShape
       "Que vous soyez une entreprise, une institution, une fondation ou un particulier, chaque collaboration peut contribuer à préserver les cultures, favoriser leur transmission et donner vie à de nouveaux projets.",
     sectionsVisible: { ...DEFAULT_SECTIONS_VISIBLE },
     indicators: [],
+    tiers: [],
     taxNotice: "",
     taxEligibilityConfirmed: false,
   };
@@ -109,6 +117,7 @@ export async function getPartnershipSettings(): Promise<PartnershipSettingsShape
         ...(doc.sectionsVisible ?? {}),
       },
       indicators: doc.indicators ?? [],
+      tiers: doc.tiers ?? [],
       notificationCcEmails: doc.notificationCcEmails ?? [],
     };
   } catch (error) {

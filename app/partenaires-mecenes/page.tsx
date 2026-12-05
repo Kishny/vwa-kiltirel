@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
+import { Playfair_Display } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  Check,
   Download,
   FileText,
+  Handshake,
   Heart,
-  Quote,
+  Landmark,
+  MapPin,
   Sparkles,
+  Users,
 } from "lucide-react";
 
 import { connectToDatabase } from "@/lib/mongodb";
 import Partner, { PARTNER_PUBLIC_FIELDS } from "@/models/Partner";
-import PartnerTestimonial from "@/models/PartnerTestimonial";
 import PartnershipDocument from "@/models/PartnershipDocument";
 import { getPartnershipSettings } from "@/lib/partnerships/settings";
+import { getPublicEvents } from "@/lib/events-repository";
+import { EVENT_CARD_PHOTOS } from "@/components/events/constants/eventPresentation";
 import {
   PARTNERSHIP_FAQ,
   PROCESS_STEPS,
-  VISION_VALUES,
   WHY_SUPPORT,
 } from "@/lib/partnerships/content";
 import {
@@ -37,7 +42,6 @@ import PartnersGrid, {
   type PublicPartner,
 } from "@/components/partenaires/PartnersGrid";
 import PartnershipFaq from "@/components/partenaires/PartnershipFaq";
-import ImpactCounters from "@/components/partenaires/ImpactCounters";
 
 const PAGE_PATH = "/partenaires-mecenes";
 const PAGE_URL = canonicalUrl(PAGE_PATH);
@@ -69,17 +73,18 @@ export const metadata: Metadata = {
  * administration apparaissent sans redéploiement, tout en gardant une
  * page statique et rapide pour les visiteurs.
  */
-export const revalidate = 300;
+/**
+ * Titres de la page, comme sur les autres pages refondues. La police
+ * est chargée ici et appliquée par la classe `.titre`.
+ */
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-titre",
+  weight: ["600", "700"],
+});
 
-type TestimonialDoc = {
-  _id: unknown;
-  organizationName: string;
-  quote: string;
-  authorName: string;
-  authorRole: string;
-  logoUrl: string;
-  authorPhotoUrl: string;
-};
+export const revalidate = 300;
 
 type DocumentDoc = {
   _id: unknown;
@@ -98,22 +103,16 @@ type DocumentDoc = {
 async function loadPublicData() {
   const empty = {
     partners: [] as PublicPartner[],
-    testimonials: [] as TestimonialDoc[],
     documents: [] as DocumentDoc[],
   };
 
   try {
     await connectToDatabase();
 
-    const [partners, testimonials, documents] = await Promise.all([
+    const [partners, documents] = await Promise.all([
       Partner.find({ isPublished: true })
         .select(PARTNER_PUBLIC_FIELDS)
         .sort({ displayOrder: 1, name: 1 })
-        .lean(),
-      // Un témoignage n'apparaît qu'avec l'autorisation explicite de
-      // la personne citée.
-      PartnerTestimonial.find({ isPublished: true, authorizationConfirmed: true })
-        .sort({ displayOrder: 1, createdAt: -1 })
         .lean(),
       // Aucun lien de téléchargement sans fichier réellement présent.
       PartnershipDocument.find({ isPublic: true, fileUrl: { $nin: ["", null] } })
@@ -123,7 +122,6 @@ async function loadPublicData() {
 
     return {
       partners: JSON.parse(JSON.stringify(partners)) as PublicPartner[],
-      testimonials: JSON.parse(JSON.stringify(testimonials)) as TestimonialDoc[],
       documents: JSON.parse(JSON.stringify(documents)) as DocumentDoc[],
     };
   } catch (error) {
@@ -175,7 +173,20 @@ export default async function PartenairesMecenesPage() {
   ]);
 
   const { sectionsVisible: visible } = settings;
-  const heroImage = settings.heroImageUrl || "/images/mediatheque/asso-decor-1.webp";
+
+  // Un niveau n'est publié que s'il a été rendu visible depuis
+  // l'administration et qu'il décrit au moins une contrepartie.
+  // Les projets affichés sont ceux de la programmation publiée : pas
+  // de double saisie, et un projet retiré de la base disparaît d'ici.
+  const projetsSoutenables = (await getPublicEvents())
+    .filter((event) => EVENT_CARD_PHOTOS[event.slug])
+    .slice(0, 6);
+
+  const niveauxVisibles = settings.tiers.filter(
+    (niveau) => niveau.isVisible && niveau.benefits.length > 0
+  );
+  const heroImage = settings.heroImageUrl ||
+    "/images/partenaires/hero/partenaires-heritages.webp";
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -232,22 +243,39 @@ export default async function PartenairesMecenesPage() {
         />
       )}
 
-      <main>
+      {/* Un <div> et non un <main> : le gabarit du site en pose déjà
+          un, et deux <main> imbriqués égarent les lecteurs d'écran. */}
+      <div
+        className={`relative ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] -mt-6 mb-[-5rem] overflow-hidden ${playfair.variable} [&_h1]:font-[family-name:var(--font-titre)] [&_h2]:font-[family-name:var(--font-titre)] [&_h3]:font-[family-name:var(--font-titre)]`}
+      >
         {/* ==================== 1. HERO ==================== */}
         <section className="relative overflow-hidden">
-          <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-[#082D43]">
+            <div className="absolute inset-0 lg:left-[40%]">
+              <Image
+                src={heroImage}
+                alt=""
+                fill
+                priority
+                className="object-cover object-[60%_center]"
+                sizes="100vw"
+              />
+            </div>
+            {/* Dégradé plutôt qu'un voile uni : le texte garde son
+                contraste à gauche, la photographie reste lisible à
+                droite, quelle que soit l'image choisie en
+                administration. */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#082D43] via-[#082D43]/92 to-[#082D43]/35 lg:to-transparent" />
+          </div>
+
+          <div className="absolute inset-y-0 left-0 z-10 w-9 opacity-90 sm:w-12">
             <Image
-              src={heroImage}
+              src="/images/partenaires/ornements/frise-verticale.webp"
               alt=""
               fill
-              priority
+              sizes="48px"
               className="object-cover"
-              sizes="100vw"
             />
-            {/* Double voile : garantit le contraste du texte quelle que
-                soit la photographie choisie en administration. */}
-            <div className="absolute inset-0 bg-vwa-dark/72" />
-            <div className="absolute inset-0 bg-gradient-to-b from-vwa-dark/55 via-vwa-dark/35 to-vwa-background" />
           </div>
 
           <div className="relative z-10 mx-auto max-w-5xl px-4 pb-20 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
@@ -299,50 +327,25 @@ export default async function PartenairesMecenesPage() {
           </div>
         </section>
 
-        {/* ==================== 2. NOTRE VISION ==================== */}
-        {visible.vision && (
-          <section
-            id="notre-vision"
-            className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20"
-          >
-            <div className="grid items-center gap-10 lg:grid-cols-2">
-              <div className="relative order-2 h-72 overflow-hidden rounded-[2rem] sm:h-96 lg:order-1">
-                <Image
-                  src="/images/mediatheque/pique-nique-culturel.webp"
-                  alt="Participants réunis lors d'un rendez-vous culturel de l'association"
-                  fill
-                  className="object-cover"
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                />
-              </div>
-
-              <div className="order-1 lg:order-2">
-                <SectionHeading
-                  eyebrow="Notre vision du partenariat"
-                  title="Bien plus qu'un soutien, une aventure collective."
-                  description="Nos actions existent parce que des personnes et des structures choisissent d'y contribuer. Un partenariat, pour nous, n'est pas une ligne budgétaire : c'est une relation de travail où chacun apporte ce qu'il sait faire."
-                  centered={false}
-                />
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {VISION_VALUES.map((value) => (
-                    <div
-                      key={value.title}
-                      className="rounded-2xl border border-vwa-dark/8 bg-white p-5 shadow-sm"
-                    >
-                      <h3 className="text-sm font-bold text-vwa-dark">
-                        {value.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-vwa-dark/65">
-                        {value.description}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
+        {/* ==================== 2. VALEURS ==================== */}
+        <section className="border-y border-vwa-dark/8 bg-[#FDF6EA] py-5">
+          <ul className="mx-auto flex w-full max-w-6xl flex-wrap justify-center gap-x-10 gap-y-4 px-4 sm:px-6 lg:justify-between">
+            {[
+              { icon: Landmark, titre: "Patrimoine", texte: "Valoriser nos cultures" },
+              { icon: Users, titre: "Transmission", texte: "Relier les générations" },
+              { icon: Handshake, titre: "Engagement", texte: "Soutenir des projets concrets" },
+              { icon: MapPin, titre: "Impact local", texte: "Contribuer à la vie culturelle de Tours" },
+            ].map(({ icon: Icon, titre, texte }) => (
+              <li key={titre} className="flex items-center gap-3">
+                <Icon className="h-6 w-6 shrink-0 text-vwa-accent" aria-hidden="true" />
+                <span className="leading-tight">
+                  <span className="block text-[14px] font-bold text-vwa-dark">{titre}</span>
+                  <span className="block text-[12px] text-vwa-dark/65">{texte}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {/* ==================== 3. NOS PARTENAIRES ==================== */}
         {visible.partners && (
@@ -456,6 +459,43 @@ export default async function PartenairesMecenesPage() {
               description="Notre programmation est publiée sur le site. Vous pouvez soutenir une action précise plutôt que l'association dans son ensemble."
             />
 
+            {projetsSoutenables.length > 0 && (
+              <ul className="mb-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {projetsSoutenables.map((projet) => (
+                  <li key={projet.slug}>
+                    <Link
+                      href={`/evenements/${projet.slug}`}
+                      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-vwa-dark/8 bg-white shadow-[0_10px_28px_rgba(28,22,18,0.07)] transition duration-300 hover:-translate-y-1"
+                    >
+                      <span className="relative block aspect-[16/10] overflow-hidden">
+                        <Image
+                          src={EVENT_CARD_PHOTOS[projet.slug]}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                          className="object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      </span>
+                      <span className="flex flex-1 flex-col px-5 pb-5 pt-4">
+                        <span className="titre text-lg font-bold leading-tight text-[#7E3214]">
+                          {projet.title}
+                        </span>
+                        {projet.shortDescription && (
+                          <span className="mt-2 text-sm leading-relaxed text-vwa-dark/70">
+                            {projet.shortDescription}
+                          </span>
+                        )}
+                        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-xs font-semibold text-vwa-primary">
+                          Découvrir ce projet
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+
             <div className="rounded-[2rem] border border-vwa-dark/8 bg-white p-8 text-center shadow-sm sm:p-10">
               <p className="mx-auto max-w-2xl text-sm leading-relaxed text-vwa-dark/70">
                 Les budgets prévisionnels et les montants déjà financés ne sont
@@ -482,14 +522,78 @@ export default async function PartenairesMecenesPage() {
           </section>
         )}
 
-        {/* ==================== 7. IMPACT ==================== */}
-        {visible.impact && settings.indicators.length > 0 && (
-          <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
+        {/* ==================== 7. NIVEAUX DE PARTENARIAT ====================
+            N'apparaît que si au moins un niveau a été rendu visible depuis
+            l'administration : les contreparties engagent l'association, elles
+            ne se publient pas par défaut. */}
+        {niveauxVisibles.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <SectionHeading
-              eyebrow="Notre impact culturel"
-              title="L'activité de l'association en chiffres"
+              eyebrow="Nos niveaux de partenariat"
+              title="Des formules adaptées à vos objectifs"
+              description="À votre engagement et à vos moyens."
             />
-            <ImpactCounters indicators={settings.indicators} />
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {niveauxVisibles.map((niveau, i) => {
+                const fonds = [
+                  "/images/partenaires/niveaux/essentiel.webp",
+                  "/images/partenaires/niveaux/heritage.webp",
+                  "/images/partenaires/niveaux/rayonnement.webp",
+                  "/images/partenaires/niveaux/signature.webp",
+                ];
+                return (
+                  <article
+                    key={niveau.key || niveau.name}
+                    className="flex flex-col overflow-hidden rounded-2xl border border-vwa-dark/8 bg-white shadow-[0_10px_28px_rgba(28,22,18,0.08)]"
+                  >
+                    <div className="relative px-5 py-5">
+                      <Image
+                        src={fonds[i % fonds.length]}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 25vw, 100vw"
+                        className="object-cover"
+                      />
+                      <div className="relative">
+                        <h3 className="titre text-lg font-bold text-white drop-shadow">
+                          {niveau.name}
+                        </h3>
+                        {niveau.audience && (
+                          <p className="mt-1 text-[12.5px] leading-snug text-white/90 drop-shadow">
+                            {niveau.audience}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <ul className="flex flex-1 flex-col gap-2 px-5 py-5">
+                      {niveau.benefits.map((avantage) => (
+                        <li
+                          key={avantage}
+                          className="flex items-start gap-2 text-[13px] leading-snug text-vwa-dark/75"
+                        >
+                          <Check
+                            className="mt-0.5 h-4 w-4 shrink-0 text-vwa-green"
+                            aria-hidden="true"
+                          />
+                          {avantage}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="px-5 pb-5">
+                      <Link
+                        href="#formulaire"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-vwa-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-vwa-dark"
+                      >
+                        Nous contacter
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </section>
         )}
 
@@ -578,51 +682,6 @@ export default async function PartenairesMecenesPage() {
           </section>
         )}
 
-        {/* ==================== 10. TÉMOIGNAGES ==================== */}
-        {visible.testimonials && data.testimonials.length > 0 && (
-          <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
-            <SectionHeading eyebrow="Ils en parlent" title="La parole à nos partenaires" />
-
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {data.testimonials.map((testimonial) => (
-                <figure
-                  key={String(testimonial._id)}
-                  className="flex flex-col rounded-2xl border border-vwa-dark/8 bg-white p-6 shadow-sm"
-                >
-                  <Quote
-                    className="mb-3 h-6 w-6 text-vwa-accent/50"
-                    aria-hidden="true"
-                  />
-                  <blockquote className="flex-1 text-sm leading-relaxed text-vwa-dark/75">
-                    {testimonial.quote}
-                  </blockquote>
-                  <figcaption className="mt-5 flex items-center gap-3 border-t border-vwa-dark/8 pt-4">
-                    {testimonial.authorPhotoUrl && (
-                      <Image
-                        src={testimonial.authorPhotoUrl}
-                        alt=""
-                        width={40}
-                        height={40}
-                        className="h-10 w-10 rounded-full object-cover"
-                      />
-                    )}
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-vwa-dark">
-                        {testimonial.authorName}
-                      </p>
-                      <p className="truncate text-xs text-vwa-dark/55">
-                        {testimonial.authorRole
-                          ? `${testimonial.authorRole} — ${testimonial.organizationName}`
-                          : testimonial.organizationName}
-                      </p>
-                    </div>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* ==================== 11. FORMULAIRE ==================== */}
         {visible.form && (
           <section
@@ -695,7 +754,7 @@ export default async function PartenairesMecenesPage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </PrefillProvider>
   );
 }

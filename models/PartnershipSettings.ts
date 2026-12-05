@@ -22,6 +22,26 @@ const IndicatorSchema = new Schema(
   { _id: false }
 );
 
+/**
+ * Niveau de partenariat.
+ *
+ * Les contreparties engagent l'association auprès des structures qui
+ * les lisent : elles sont donc éditables depuis l'administration, et
+ * chaque niveau peut être masqué tant que le bureau ne l'a pas validé.
+ * Aucun montant n'est stocké ici — tant qu'une grille tarifaire n'est
+ * pas arrêtée, afficher un prix serait un engagement de plus.
+ */
+const TierSchema = new Schema(
+  {
+    key: { type: String, required: true, trim: true },
+    name: { type: String, required: true, trim: true },
+    audience: { type: String, trim: true, default: "" },
+    benefits: { type: [String], default: [] },
+    isVisible: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
 const PartnershipSettingsSchema = new Schema(
   {
     key: {
@@ -85,6 +105,8 @@ const PartnershipSettingsSchema = new Schema(
     },
 
     indicators: { type: [IndicatorSchema], default: [] },
+
+    tiers: { type: [TierSchema], default: [] },
 
     /**
      * Mention fiscale. Laissée vide tant que l'éligibilité au mécénat

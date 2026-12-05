@@ -251,6 +251,25 @@ export default async function AdminPartenariatsPage() {
             apparaît publiquement sur le site.
           </p>
         </Link>
+
+        <Link
+          href="/admin/partenariats/niveaux"
+          className="group rounded-[2rem] border border-vwa-background/80 bg-white/95 p-6 shadow-[0_18px_45px_rgba(28,22,18,0.10)] transition hover:-translate-y-1 hover:shadow-[0_28px_70px_rgba(28,22,18,0.16)] sm:p-7"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-[1.25rem] bg-vwa-green/10 text-vwa-green">
+              <BanknotesIcon className="h-7 w-7" />
+            </div>
+            <ArrowRightIcon className="h-5 w-5 text-vwa-dark/35 transition group-hover:translate-x-1 group-hover:text-vwa-primary" />
+          </div>
+          <h2 className="mt-4 text-2xl font-extrabold text-vwa-dark">
+            Niveaux de partenariat
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-vwa-dark/70">
+            Décrivez les contreparties proposées. Rien n&apos;apparaît sur le
+            site tant qu&apos;un niveau n&apos;a pas été rendu visible.
+          </p>
+        </Link>
       </section>
 
       {activities.length > 0 && (
