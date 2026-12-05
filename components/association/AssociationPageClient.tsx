@@ -359,7 +359,7 @@ export default function AssociationPageClient({
       {/* ============================================================
           MISSION & VISION
           ========================================================== */}
-      <section className="relative overflow-hidden bg-white/35 py-14">
+      <section className="relative overflow-hidden py-14">
         <div className="pointer-events-none absolute -right-6 bottom-0 hidden w-[30%] max-w-[380px] opacity-90 lg:block">
           <Image
             src={`${A}/ornements/coucher-soleil.webp`}

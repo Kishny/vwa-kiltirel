@@ -348,7 +348,7 @@ export default async function PartenairesMecenesPage() {
         {visible.partners && (
           <section
             id="nos-partenaires"
-            className="bg-white/60 py-16 sm:py-20"
+            className="py-16 sm:py-20"
           >
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
               <SectionHeading
@@ -495,7 +495,7 @@ export default async function PartenairesMecenesPage() {
 
         {/* ==================== 8. DEVENIR PARTENAIRE EN 4 ÉTAPES ==================== */}
         {visible.process && (
-          <section className="bg-white/60 py-16 sm:py-20">
+          <section className="py-16 sm:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
               <SectionHeading
                 eyebrow="Comment cela se passe"
@@ -627,7 +627,7 @@ export default async function PartenairesMecenesPage() {
         {visible.form && (
           <section
             id="formulaire"
-            className="scroll-mt-24 bg-white/60 py-16 sm:py-20"
+            className="scroll-mt-24 py-16 sm:py-20"
           >
             <div className="mx-auto max-w-3xl px-4 sm:px-6">
               <SectionHeading
