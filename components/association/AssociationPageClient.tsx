@@ -178,7 +178,7 @@ export default function AssociationPageClient({
 }) {
   return (
     <div
-      className={`${fontClass} relative ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] -mt-6 mb-[-9rem] overflow-hidden pb-36 bg-white/45 [&_.titre]:font-[family-name:var(--font-titre)]`}
+      className={`${fontClass} relative ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] -mt-6 mb-[-5rem] overflow-hidden [&_.titre]:font-[family-name:var(--font-titre)]`}
     >
       {/* ============================================================
           HERO

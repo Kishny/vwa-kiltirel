@@ -331,7 +331,7 @@ export default function EventsPageClient({
   };
 
   return (
-    <div className="relative ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] -mt-6 mb-[-9rem] overflow-hidden bg-white/45 pb-36">
+    <div className="relative ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] -mt-6 mb-[-5rem] overflow-hidden">
       {/* ============ HERO ============ */}
       <section className="relative isolate overflow-hidden bg-[#7E3214]">
         <div className="absolute inset-y-0 left-0 z-10 w-10 opacity-90 sm:w-14">

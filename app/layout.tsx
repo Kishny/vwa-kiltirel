@@ -88,7 +88,7 @@ export default function RootLayout({
     <html lang="fr">
       <body
         suppressHydrationWarning
-        className="relative overflow-x-hidden bg-vwa-background text-vwa-dark antialiased"
+        className="relative overflow-x-hidden bg-vwa-page text-vwa-dark antialiased"
       >
         {/* Identité de l'association (NGO) + site — schémas globaux,
             volontairement déclarés une seule fois pour tout le site. */}
