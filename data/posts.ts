@@ -21,6 +21,21 @@ export type PostBlock =
       poster?: string;
     };
 
+/**
+ * Rubriques du magazine. Liste fermée : une faute de frappe dans un
+ * article casserait sinon son filtre en silence.
+ */
+export const POST_CATEGORIES = [
+  "Vie associative",
+  "Culture & patrimoine",
+  "Événements",
+  "Dans les coulisses",
+  "Portraits & rencontres",
+  "Partenaires & initiatives",
+] as const;
+
+export type PostCategory = (typeof POST_CATEGORIES)[number];
+
 export type Post = {
   slug: string;
   title: string;
@@ -28,6 +43,12 @@ export type Post = {
   content: PostBlock[];
   cover: string;
   date: string; // "2025-12-11"
+  /**
+   * Rubrique unique de l'article, affichée en pastille et utilisée
+   * par les filtres de /actualites. Distincte des `tags`, qui restent
+   * des mots-clés libres et peuvent être plusieurs.
+   */
+  category: PostCategory;
   tags: string[];
   readingMinutes?: number;
   isFeatured?: boolean;
@@ -40,9 +61,10 @@ export const posts: Post[] = [
     title: "Vwa Kiltirèl : pourquoi on existe (et pourquoi ça va vibrer à Tours)",
     excerpt:
       "Notre mission, notre vibe, et ce qu’on construit avec vous : transmission, partage et expériences afro-caribéennes premium.",
-    cover: "/images/actualites/cover-1.webp",
+    cover: "/images/actualites/articles/vwa-kiltirel-notre-mission.webp",
     focal: "50% 25%",
     date: "2026-05-12",
+    category: "Vie associative",
     tags: ["Association", "Vision", "Tours"],
     readingMinutes: 4,
     isFeatured: true,
@@ -87,9 +109,10 @@ export const posts: Post[] = [
     title: "Coulisses : comment on prépare un événement (sans perdre la tête)",
     excerpt:
       "De l’idée à la scénographie : checklists, équipe, repérages… et le petit grain de magie Vwa Kiltirèl.",
-    cover: "/images/actualites/cover-2.webp",
+    cover: "/images/actualites/articles/coulisses-preparation-evenement.webp",
     focal: "50% 30%",
     date: "2026-05-06",
+    category: "Dans les coulisses",
     tags: ["Coulisses", "Organisation", "Événements"],
     readingMinutes: 5,
     content: [
@@ -127,9 +150,10 @@ export const posts: Post[] = [
     title: "Oralité, contes, musique : pourquoi on y tient autant",
     excerpt:
       "La parole comme héritage vivant. Ce qu’on veut transmettre et faire ressentir pendant nos soirées.",
-    cover: "/images/actualites/cover-3.webp",
+    cover: "/images/actualites/articles/oralite-contes-musique.webp",
     focal: "40% 35%",
     date: "2026-04-28",
+    category: "Culture & patrimoine",
     tags: ["Culture", "Oralité", "Musique"],
     readingMinutes: 6,
     content: [

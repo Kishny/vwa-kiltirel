@@ -1,6 +1,19 @@
 import type { Metadata } from "next";
+import { Playfair_Display } from "next/font/google";
 import ActualitesPageClient from "@/components/actualites/ActualitesPageClient";
 import { posts } from "@/data/posts";
+
+/**
+ * Titres de la page, comme sur /association, /evenements et
+ * /mediatheque. La police est chargée ici et appliquée par la classe
+ * `.titre`, donc cantonnée à cette page.
+ */
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-titre",
+  weight: ["600", "700"],
+});
 
 export const metadata: Metadata = {
   title: "Actualités | Vwa Kiltirèl",
@@ -103,7 +116,11 @@ export default function ActualitesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <ActualitesPageClient posts={posts} />
+      <div
+        className={`${playfair.variable} [&_.titre]:font-[family-name:var(--font-titre)]`}
+      >
+        <ActualitesPageClient posts={posts} />
+      </div>
     </>
   );
 }
