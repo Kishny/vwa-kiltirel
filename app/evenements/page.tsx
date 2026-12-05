@@ -21,8 +21,21 @@ import {
   canonicalUrl,
   organizationRef,
 } from "@/lib/seo";
+import { Playfair_Display } from "next/font/google";
 import { getPublicEvents, type PublicEvent } from "@/lib/events-repository";
-import EventsListClient from "@/components/events/EventsListClient";
+import EventsPageClient from "@/components/events/EventsPageClient";
+
+/**
+ * Titres de la page, comme sur /association. La police est chargée
+ * ici et appliquée par la classe `.titre` : elle reste cantonnée à
+ * cette page plutôt que d'alourdir toutes les autres.
+ */
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-titre",
+  weight: ["600", "700"],
+});
 
 /**
  * Le classement passé / à venir dépend de l'heure courante : la page
@@ -326,16 +339,9 @@ export default async function EventsPage() {
       return dateB.getTime() - dateA.getTime(); // le plus récent en premier
     });
 
-  const categories = [
-    "tous",
-    ...Array.from(
-      new Set(
-        allEvents
-          .map((event) => event.category)
-          .filter((category): category is string => Boolean(category))
-      )
-    ),
-  ];
+  // Les listes de choix des filtres sont dérivées des événements
+  // affichés, dans le composant client : une option ne peut donc
+  // jamais donner zéro résultat.
 
   const { jsonLd, breadcrumbJsonLd, upcomingEventsJsonLd, pastEventsJsonLd } =
     buildSchemas(upcomingEvents, pastEvents);
@@ -366,11 +372,14 @@ export default async function EventsPage() {
         />
       )}
 
-      <EventsListClient
-        upcomingEvents={upcomingEvents}
-        pastEvents={pastEvents}
-        categories={categories}
-      />
+      <div
+        className={`${playfair.variable} [&_.titre]:font-[family-name:var(--font-titre)]`}
+      >
+        <EventsPageClient
+          upcomingEvents={upcomingEvents}
+          pastEvents={pastEvents}
+        />
+      </div>
     </>
   );
 }
