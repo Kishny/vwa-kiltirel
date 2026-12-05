@@ -109,14 +109,19 @@ export default function RootLayout({
           header={<Header />}
           footer={<Footer />}
           watermark={
+            /* Une seule opacité, portée par l'image.
+               Elle était auparavant répartie sur deux calques
+               (0,25 sur le conteneur × 0,30 sur l'image), soit 7,5 %
+               réels en mobile et 5 % au-delà : le motif était presque
+               invisible. Deux valeurs à multiplier de tête pour
+               connaître le rendu, c'était aussi une invitation à se
+               tromper. */
             <div
               className="
                 pointer-events-none
                 fixed inset-0
                 -z-10
                 flex items-center justify-center
-                opacity-[0.25]
-                sm:opacity-[0.20]
               "
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -128,7 +133,7 @@ export default function RootLayout({
                   sm:w-[80vw]
                   max-w-[900px]
                   object-contain
-                  opacity-30 sm:opacity-25
+                  opacity-[0.18]
                   rotate-[-10deg]
                   blur-[0.5px]
                   select-none
