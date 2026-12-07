@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Playfair_Display } from "next/font/google";
 import ContactPageClient from "@/components/contact/ContactPageClient";
 import { CONTACTS } from "@/lib/contacts";
 
@@ -154,7 +155,25 @@ function generateLocalBusinessSchema() {
   };
 }
 
-export default function ContactPage() {
+/**
+ * Titres de la page, comme sur les autres pages refondues.
+ */
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-titre",
+  weight: ["600", "700"],
+});
+
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sujet?: string }>;
+}) {
+  // Les cartes de service arrivent ici avec leur motif : il est lu
+  // côté serveur et transmis au formulaire, qui ne retient qu'une
+  // valeur figurant dans la liste officielle des motifs.
+  const { sujet } = await searchParams;
   const contactPageSchema = generateContactPageSchema();
   const breadcrumbSchema = generateBreadcrumbSchema();
   const localBusinessSchema = generateLocalBusinessSchema();
@@ -174,7 +193,11 @@ export default function ContactPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
       />
 
-      <ContactPageClient />
+      <div
+        className={`${playfair.variable} [&_.titre]:font-[family-name:var(--font-titre)]`}
+      >
+        <ContactPageClient defaultSubject={sujet ?? ""} />
+      </div>
     </>
   );
 }

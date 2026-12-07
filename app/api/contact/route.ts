@@ -22,6 +22,11 @@ export async function POST(request: NextRequest) {
       .trim()
       .toLowerCase();
     const subjectType = String(body?.subjectType || "").trim();
+    // Facultatif : le nom de la structure, quand la demande vient
+    // d'une association, d'une entreprise ou d'un établissement.
+    const organization = String(body?.organization || "")
+      .trim()
+      .slice(0, 120);
     const subject = String(body?.subject || "").trim();
     const message = String(body?.message || "").trim();
     const consent = Boolean(body?.consent);
@@ -86,6 +91,7 @@ export async function POST(request: NextRequest) {
     const safeFullName = escapeHtml(fullName);
     const safeEmail = escapeHtml(email);
     const safeSubjectType = escapeHtml(subjectType);
+    const safeOrganization = escapeHtml(organization);
     const safeSubject = escapeHtml(subject);
     const safeMessage = escapeHtml(message).replaceAll("\n", "<br />");
 
@@ -96,6 +102,7 @@ export async function POST(request: NextRequest) {
         <p><strong>Nom :</strong> ${safeFullName}</p>
         <p><strong>Email :</strong> ${safeEmail}</p>
         <p><strong>Type de demande :</strong> ${safeSubjectType}</p>
+        ${safeOrganization ? `<p><strong>Structure :</strong> ${safeOrganization}</p>` : ""}
         <p><strong>Sujet :</strong> ${safeSubject}</p>
 
         <hr style="margin: 24px 0;" />

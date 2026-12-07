@@ -9,6 +9,7 @@ type ContactFormState = {
   fullName: string;
   email: string;
   subjectType: string;
+  organization: string;
   subject: string;
   message: string;
   consent: boolean;
@@ -22,13 +23,29 @@ const initialState: ContactFormState = {
   fullName: "",
   email: "",
   subjectType: "",
+  organization: "",
   subject: "",
   message: "",
   consent: false,
 };
 
-export default function ContactForm() {
-  const [form, setForm] = useState<ContactFormState>(initialState);
+/**
+ * `defaultSubject` pré-sélectionne le motif : les cartes de service
+ * de la page contact y mènent avec leur motif déjà choisi, ce qui
+ * dirige le message vers la bonne boîte sans exposer son adresse.
+ * Une valeur inconnue est ignorée, le motif reste alors à choisir.
+ */
+export default function ContactForm({
+  defaultSubject = "",
+}: {
+  defaultSubject?: string;
+} = {}) {
+  const [form, setForm] = useState<ContactFormState>(() => ({
+    ...initialState,
+    subjectType: CONTACT_SUBJECT_LABELS.includes(defaultSubject)
+      ? defaultSubject
+      : "",
+  }));
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [serverMessage, setServerMessage] = useState("");
@@ -202,43 +219,50 @@ export default function ContactForm() {
           </div>
         </div>
 
-        <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-vwa-dark/60">
-            Objet de votre message
-          </p>
+        <div className="space-y-1">
+          <label
+            htmlFor="subject-type"
+            className="text-xs font-semibold uppercase tracking-[0.18em] text-vwa-dark/60"
+          >
+            Quel est le motif de votre demande ? *
+          </label>
+          {/* Une liste déroulante plutôt que sept boutons radio : le
+              motif décide de la boîte qui reçoit le message, il doit
+              se lire d'un coup d'œil. */}
+          <select
+            id="subject-type"
+            name="subjectType"
+            required
+            value={form.subjectType}
+            onChange={(e) => updateField("subjectType", e.target.value)}
+            className="w-full rounded-2xl border border-vwa-background bg-white px-4 py-3 text-sm text-vwa-dark outline-none transition focus:border-vwa-accent/70 focus:ring-2 focus:ring-vwa-accent/25"
+          >
+            <option value="">Sélectionnez un motif</option>
+            {subjectOptions.map((label) => (
+              <option key={label} value={label}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            {subjectOptions.map((label, idx) => {
-              const id = `subject-type-${idx}`;
-              const checked = form.subjectType === label;
-
-              return (
-                <label
-                  key={id}
-                  htmlFor={id}
-                  className="group flex cursor-pointer items-center gap-2 rounded-2xl border border-vwa-background px-3.5 py-2.5 text-xs sm:text-sm text-vwa-dark/80 transition-all duration-200 hover:border-vwa-accent/70 hover:shadow-[0_0_0_1px_rgba(199,140,59,0.4)]"
-                >
-                  <input
-                    id={id}
-                    type="radio"
-                    name="subjectType"
-                    value={label}
-                    checked={checked}
-                    onChange={(e) => updateField("subjectType", e.target.value)}
-                    className="h-3.5 w-3.5 accent-vwa-accent"
-                  />
-                  <span className="relative flex-1">
-                    <span
-                      className={`absolute inset-0 rounded-xl bg-gradient-to-r from-vwa-primary/0 via-vwa-accent/5 to-vwa-primary/0 transition-opacity duration-200 ${
-                        checked ? "opacity-100" : "opacity-0"
-                      }`}
-                    />
-                    <span className="relative">{label}</span>
-                  </span>
-                </label>
-              );
-            })}
-          </div>
+        <div className="space-y-1">
+          <label
+            htmlFor="organization"
+            className="text-xs font-semibold uppercase tracking-[0.18em] text-vwa-dark/60"
+          >
+            Nom de votre structure (si applicable)
+          </label>
+          <input
+            id="organization"
+            name="organization"
+            type="text"
+            maxLength={120}
+            value={form.organization}
+            onChange={(e) => updateField("organization", e.target.value)}
+            placeholder="Association, entreprise, établissement…"
+            className="w-full rounded-2xl border border-vwa-background bg-white px-4 py-3 text-sm text-vwa-dark outline-none transition placeholder:text-vwa-dark/40 focus:border-vwa-accent/70 focus:ring-2 focus:ring-vwa-accent/25"
+          />
         </div>
 
         <div className="space-y-1">

@@ -80,6 +80,8 @@ export function getSenderEmail(): string {
  */
 export const CONTACT_SUBJECTS = [
   { label: "Question générale", recipient: "contact" },
+  { label: "Adhésion", recipient: "adhesion" },
+  { label: "Démarche administrative", recipient: "administration" },
   { label: "Devenir bénévole", recipient: "benevoles" },
   { label: "Partenariat / collaboration", recipient: "partenariats" },
   { label: "Proposition d’atelier", recipient: "contact" },
