@@ -26,6 +26,7 @@ export type AdminEvent = {
   location: string;
   price: string;
   shortDescription: string;
+  aboutHeadline: string;
   description: string;
   image: string;
   paymentUrl: string;
@@ -33,6 +34,9 @@ export type AdminEvent = {
   highlights: string[];
   audiencePoints: string[];
   isPreview: boolean;
+  program: { time: string; label: string }[];
+  speakers: { name: string; role?: string }[];
+  isDateConfirmed: boolean;
   isPublished: boolean;
   displayOrder: number;
 };
@@ -49,6 +53,7 @@ type Draft = {
   location: string;
   price: string;
   shortDescription: string;
+  aboutHeadline: string;
   description: string;
   image: string;
   paymentUrl: string;
@@ -56,6 +61,11 @@ type Draft = {
   highlights: string;
   audiencePoints: string;
   isPreview: boolean;
+  /** Une ligne par créneau, au format « 18h30 — Accueil du public ». */
+  program: string;
+  /** Une ligne par intervenant, au format « Nom — rôle ». */
+  speakers: string;
+  isDateConfirmed: boolean;
 };
 
 const EMPTY: Draft = {
@@ -70,6 +80,7 @@ const EMPTY: Draft = {
   location: "Maison des Associations, Tours",
   price: "",
   shortDescription: "",
+  aboutHeadline: "",
   description: "",
   image: "/images/evenements/",
   paymentUrl: "",
@@ -77,11 +88,49 @@ const EMPTY: Draft = {
   highlights: "",
   audiencePoints: "",
   isPreview: false,
+  program: "",
+  speakers: "",
+  isDateConfirmed: false,
 };
 
 const input =
   "w-full rounded-xl border border-vwa-dark/12 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-vwa-primary focus:ring-2 focus:ring-vwa-primary/15";
 const label = "mb-1.5 block text-xs font-medium text-vwa-dark/65";
+
+/**
+ * « 18h30 — Accueil du public » -> { time, label }.
+ *
+ * Le séparateur accepte le tiret long, le tiret court et le
+ * deux-points, parce que personne ne tape le même. Une ligne sans
+ * séparateur est ignorée plutôt que devinée : le serveur écarte de
+ * toute façon les créneaux incomplets.
+ */
+function parseProgram(value: string): { time: string; label: string }[] {
+  return value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const match = line.match(/^(.+?)\s*(?:—|–|-|:)\s*(.+)$/);
+      if (!match) return null;
+      return { time: match[1].trim(), label: match[2].trim() };
+    })
+    .filter((slot): slot is { time: string; label: string } => slot !== null);
+}
+
+/** « Nom — rôle » -> { name, role }. Le rôle est facultatif. */
+function parseSpeakers(value: string): { name: string; role?: string }[] {
+  return value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const match = line.match(/^(.+?)\s*(?:—|–|-)\s*(.+)$/);
+      return match
+        ? { name: match[1].trim(), role: match[2].trim() }
+        : { name: line };
+    });
+}
 
 /** "2027-02-14T19:00" -> "Dimanche 14 février 2027", pour l'aide à la saisie. */
 function frenchLabelFromInput(value: string): string | null {
@@ -161,7 +210,15 @@ export default function EventsManager({
       maxPlaces: event.maxPlaces ? String(event.maxPlaces) : "",
       highlights: (event.highlights ?? []).join("\n"),
       audiencePoints: (event.audiencePoints ?? []).join("\n"),
+      aboutHeadline: event.aboutHeadline ?? "",
       isPreview: event.isPreview ?? false,
+      program: (event.program ?? [])
+        .map((slot) => `${slot.time} — ${slot.label}`)
+        .join("\n"),
+      speakers: (event.speakers ?? [])
+        .map((p) => (p.role ? `${p.name} — ${p.role}` : p.name))
+        .join("\n"),
+      isDateConfirmed: event.isDateConfirmed ?? false,
     });
     setFieldErrors({});
     setCreating(false);
@@ -188,6 +245,9 @@ export default function EventsManager({
         .split("\n")
         .map((l) => l.trim())
         .filter(Boolean),
+      program: parseProgram(draft.program),
+      speakers: parseSpeakers(draft.speakers),
+      isDateConfirmed: draft.isDateConfirmed,
       ...(confirmSlugChange ? { confirmSlugChange: true } : {}),
     };
 
@@ -600,6 +660,26 @@ export default function EventsManager({
               </div>
 
               <div>
+                <label className={label} htmlFor="ev-headline">
+                  Accroche de la section « À propos »
+                </label>
+                <input
+                  id="ev-headline"
+                  className={input}
+                  maxLength={120}
+                  placeholder="Au rythme de nos racines."
+                  value={draft.aboutHeadline}
+                  onChange={(e) =>
+                    setDraft({ ...draft, aboutHeadline: e.target.value })
+                  }
+                />
+                <p className="mt-1 text-[11px] text-vwa-dark/45">
+                  Une phrase courte, propre à cet événement. Laissée vide, la
+                  fiche affiche simplement « À propos de l&apos;événement ».
+                </p>
+              </div>
+
+              <div>
                 <label className={label} htmlFor="ev-desc">Description complète *</label>
                 <textarea
                   id="ev-desc"
@@ -668,6 +748,49 @@ export default function EventsManager({
                 </div>
               </div>
 
+              {/* Programme et intervenants : la fiche publique masque
+                  chaque section tant que son champ est vide. Ne rien
+                  pré-remplir avec des horaires ou des noms d'exemple,
+                  ils seraient lus comme de la programmation réelle. */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={label} htmlFor="ev-program">
+                    Programme — une ligne par créneau
+                  </label>
+                  <textarea
+                    id="ev-program"
+                    rows={5}
+                    className={input}
+                    placeholder={"18h30 — Accueil du public\n19h00 — Ouverture de la soirée"}
+                    value={draft.program}
+                    onChange={(e) => setDraft({ ...draft, program: e.target.value })}
+                  />
+                  <p className="mt-1 text-[11px] text-vwa-dark/45">
+                    Format « heure — intitulé ». Laissé vide, le
+                    programme n&apos;apparaît pas sur la fiche.
+                  </p>
+                </div>
+
+                <div>
+                  <label className={label} htmlFor="ev-speakers">
+                    Intervenants — une ligne par participation
+                  </label>
+                  <textarea
+                    id="ev-speakers"
+                    rows={5}
+                    className={input}
+                    placeholder={"Collectif Untel — percussions\nPrénom Nom — conteuse"}
+                    value={draft.speakers}
+                    onChange={(e) => setDraft({ ...draft, speakers: e.target.value })}
+                  />
+                  <p className="mt-1 text-[11px] text-vwa-dark/45">
+                    Format « nom — rôle ». N&apos;y mettre que des
+                    participations confirmées : la fiche les annonce au
+                    public.
+                  </p>
+                </div>
+              </div>
+
               <div>
                 <label className={label} htmlFor="ev-slug">Slug (URL publique)</label>
                 <input
@@ -696,6 +819,26 @@ export default function EventsManager({
                 <span>
                   Programmation prévisionnelle — dates et modalités non
                   confirmées. Le bouton d&apos;inscription est masqué.
+                </span>
+              </label>
+
+              {/* Ce drapeau commande l'ajout au calendrier. Sans lui,
+                  la fiche diffusait la date de tri comme si elle avait
+                  été annoncée. */}
+              <label className="flex items-start gap-2.5 rounded-xl bg-vwa-background/60 px-4 py-3 text-sm text-vwa-dark/75">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 h-4 w-4 accent-[#1D5B6B]"
+                  checked={draft.isDateConfirmed}
+                  onChange={(e) =>
+                    setDraft({ ...draft, isDateConfirmed: e.target.checked })
+                  }
+                />
+                <span>
+                  Date et heure arrêtées — elles peuvent être annoncées.
+                  Tant que c&apos;est décoché, la date de début ne sert
+                  qu&apos;au tri et la fiche n&apos;offre ni ajout au
+                  calendrier ni fichier .ics.
                 </span>
               </label>
             </div>

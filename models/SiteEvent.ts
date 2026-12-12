@@ -1,6 +1,35 @@
 import { Schema, model, models } from "mongoose";
 
 /**
+ * Une ligne du programme : une heure et ce qui se passe.
+ *
+ * Saisi à la main, jamais déduit de startDate : le programme d'une
+ * soirée ne se devine pas depuis l'heure de début.
+ */
+const ProgramSlotSchema = new Schema(
+  {
+    time: { type: String, required: true, trim: true, maxlength: 20 },
+    label: { type: String, required: true, trim: true, maxlength: 160 },
+  },
+  { _id: false },
+);
+
+/**
+ * Un intervenant annoncé.
+ *
+ * N'y entrent que des participations confirmées : la fiche les
+ * présente comme telles au public.
+ */
+const SpeakerSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    role: { type: String, trim: true, default: "", maxlength: 160 },
+    image: { type: String, trim: true, default: "" },
+  },
+  { _id: false },
+);
+
+/**
  * Événement de la programmation.
  *
  * Nommé SiteEvent et non Event pour deux raisons : `Event` est déjà le
@@ -44,6 +73,13 @@ const SiteEventSchema = new Schema(
     price: { type: String, trim: true, default: "À confirmer" },
 
     shortDescription: { type: String, trim: true, default: "", maxlength: 500 },
+    /**
+     * Accroche de la section « À propos », par exemple « Au rythme de
+     * nos racines. ». Propre à chaque événement : laissée vide, la
+     * section se contente de son titre générique plutôt que
+     * d'emprunter l'accroche d'un autre.
+     */
+    aboutHeadline: { type: String, trim: true, default: "", maxlength: 120 },
     description: { type: String, required: true, trim: true },
     image: { type: String, required: true, trim: true },
 
@@ -58,6 +94,29 @@ const SiteEventSchema = new Schema(
 
     /** Programmation prévisionnelle : dates et modalités non confirmées. */
     isPreview: { type: Boolean, default: false },
+
+    /**
+     * Programme horaire et intervenants.
+     *
+     * Vides par défaut, et c'est voulu : la fiche masque ces deux
+     * sections tant qu'elles le sont. Rien ne doit être pré-rempli
+     * avec des horaires ou des noms d'exemple — ce serait annoncé au
+     * public comme de la programmation réelle.
+     */
+    program: { type: [ProgramSlotSchema], default: [] },
+    speakers: { type: [SpeakerSchema], default: [] },
+
+    /**
+     * La date et l'heure sont arrêtées et communicables.
+     *
+     * Distinct de isPreview, qui parle de l'événement entier. Ici il
+     * s'agit uniquement de startDate : tant que ce drapeau est à
+     * false, startDate ne sert qu'au tri et la fiche n'offre ni
+     * ajout au calendrier ni fichier .ics. Sans cette distinction,
+     * un visiteur enregistrait dans son agenda une date de tri que
+     * l'association n'avait jamais annoncée.
+     */
+    isDateConfirmed: { type: Boolean, default: false },
 
     /**
      * Publication. À false, l'événement n'apparaît ni sur le site ni

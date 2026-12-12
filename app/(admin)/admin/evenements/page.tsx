@@ -34,6 +34,7 @@ type EventRow = {
   location?: string;
   price?: string;
   shortDescription?: string;
+  aboutHeadline?: string;
   description?: string;
   image?: string;
   paymentUrl?: string;
@@ -41,6 +42,9 @@ type EventRow = {
   highlights?: string[];
   audiencePoints?: string[];
   isPreview?: boolean;
+  program?: { time: string; label: string }[];
+  speakers?: { name: string; role?: string }[];
+  isDateConfirmed?: boolean;
   isPublished?: boolean;
   displayOrder?: number;
 };
@@ -59,6 +63,7 @@ function serialize(row: EventRow): AdminEvent {
     location: row.location ?? "",
     price: row.price ?? "",
     shortDescription: row.shortDescription ?? "",
+    aboutHeadline: row.aboutHeadline ?? "",
     description: row.description ?? "",
     image: row.image ?? "",
     paymentUrl: row.paymentUrl ?? "",
@@ -66,6 +71,9 @@ function serialize(row: EventRow): AdminEvent {
     highlights: row.highlights ?? [],
     audiencePoints: row.audiencePoints ?? [],
     isPreview: row.isPreview === true,
+    program: row.program ?? [],
+    speakers: row.speakers ?? [],
+    isDateConfirmed: row.isDateConfirmed === true,
     isPublished: row.isPublished === true,
     displayOrder: row.displayOrder ?? 0,
   };

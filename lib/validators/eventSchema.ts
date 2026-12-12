@@ -10,6 +10,7 @@
 // =========================================================
 
 import { parseWallClock } from "@/lib/events-datetime";
+import type { ProgramSlot, Speaker } from "@/data/events";
 
 export type EventInput = {
   slug: string;
@@ -23,6 +24,7 @@ export type EventInput = {
   location: string;
   price: string;
   shortDescription: string;
+  aboutHeadline: string;
   description: string;
   image: string;
   paymentUrl: string;
@@ -30,6 +32,9 @@ export type EventInput = {
   highlights: string[];
   audiencePoints: string[];
   isPreview: boolean;
+  program: ProgramSlot[];
+  speakers: Speaker[];
+  isDateConfirmed: boolean;
   displayOrder: number;
 };
 
@@ -48,9 +53,14 @@ const MAX = {
   location: 200,
   price: 120,
   shortDescription: 500,
+  aboutHeadline: 120,
   image: 400,
   paymentUrl: 500,
   bullet: 200,
+  slotTime: 20,
+  slotLabel: 160,
+  speakerName: 120,
+  speakerRole: 160,
 } as const;
 
 function str(value: unknown, max: number): string {
@@ -62,6 +72,42 @@ function bullets(value: unknown): string[] {
   return value
     .map((item) => str(item, MAX.bullet))
     .filter(Boolean)
+    .slice(0, 12);
+}
+
+/**
+ * Programme horaire.
+ *
+ * Une entrée sans heure ou sans intitulé est écartée plutôt que
+ * complétée : mieux vaut une ligne manquante qu'un horaire inventé.
+ */
+function programSlots(value: unknown): ProgramSlot[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      const slot = item as Record<string, unknown>;
+      return {
+        time: str(slot?.time, MAX.slotTime),
+        label: str(slot?.label, MAX.slotLabel),
+      };
+    })
+    .filter((slot) => slot.time !== "" && slot.label !== "")
+    .slice(0, 20);
+}
+
+/** Intervenants : un nom suffit, le rôle est facultatif. */
+function speakerList(value: unknown): Speaker[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      const speaker = item as Record<string, unknown>;
+      return {
+        name: str(speaker?.name, MAX.speakerName),
+        role: str(speaker?.role, MAX.speakerRole) || undefined,
+        image: str(speaker?.image, MAX.image) || undefined,
+      };
+    })
+    .filter((speaker) => speaker.name !== "")
     .slice(0, 12);
 }
 
@@ -159,6 +205,7 @@ export function validateEvent(
       location,
       price: str(input.price, MAX.price) || "À confirmer",
       shortDescription: str(input.shortDescription, MAX.shortDescription),
+      aboutHeadline: str(input.aboutHeadline, MAX.aboutHeadline),
       description,
       image,
       paymentUrl: str(input.paymentUrl, MAX.paymentUrl),
@@ -166,6 +213,11 @@ export function validateEvent(
       highlights: bullets(input.highlights),
       audiencePoints: bullets(input.audiencePoints),
       isPreview: input.isPreview === true,
+      program: programSlots(input.program),
+      speakers: speakerList(input.speakers),
+      // Une date confirmée sans date de début n'a pas de sens : le
+      // drapeau ne porte que sur startDate.
+      isDateConfirmed: input.isDateConfirmed === true && startDate !== null,
       displayOrder: Number(input.displayOrder) || 0,
     },
   };

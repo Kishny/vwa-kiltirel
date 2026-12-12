@@ -7,7 +7,10 @@ import {
   getPublicEventSlugs,
   type PublicEvent,
 } from "@/lib/events-repository";
-import EventDetailClient from "@/components/events/EventDetailClient";
+import { Playfair_Display } from "next/font/google";
+import { getEventDate } from "@/data/events";
+import { estInterne } from "@/components/events/constants/fichePresentation";
+import FicheEvenementClient from "@/components/events/fiche/FicheEvenementClient";
 import {
   SITE_URL,
   ORG_ADDRESS,
@@ -27,6 +30,17 @@ type PageProps = {
  * build est rendu à la première visite.
  */
 export const revalidate = 300;
+
+/** Titres de la fiche, comme sur les autres pages refondues. */
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-titre",
+  weight: ["600", "700"],
+});
+
+/** Nombre de suggestions en bas de fiche, fixé par la maquette. */
+const NOMBRE_SUGGESTIONS = 3;
 
 export async function generateStaticParams() {
   const slugs = await getPublicEventSlugs();
@@ -210,6 +224,25 @@ export default async function EventDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  // Suggestions : les prochains rendez-vous publics, hors fiche
+  // courante. Les réunions internes en sont exclues, dans un sens
+  // comme dans l'autre.
+  const suggestions = allEvents
+    .filter(
+      (autre) =>
+        autre.slug !== event.slug &&
+        !isEventPast(autre) &&
+        getEventDate(autre) !== null &&
+        !estInterne(autre.category),
+    )
+    .sort((a, b) => {
+      const dateA = getEventDate(a);
+      const dateB = getEventDate(b);
+      if (!dateA || !dateB) return 0;
+      return dateA.getTime() - dateB.getTime();
+    })
+    .slice(0, NOMBRE_SUGGESTIONS);
+
   const eventSchema = generateEventSchema(event);
   const breadcrumbSchema = generateBreadcrumbSchema(slug, event.title);
 
@@ -224,7 +257,11 @@ export default async function EventDetailPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <EventDetailClient event={event} allEvents={allEvents} />
+      <div
+        className={`${playfair.variable} [&_.titre]:font-[family-name:var(--font-titre)]`}
+      >
+        <FicheEvenementClient event={event} suggestions={suggestions} />
+      </div>
     </>
   );
 }

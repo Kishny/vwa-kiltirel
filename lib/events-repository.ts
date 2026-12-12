@@ -12,7 +12,12 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import SiteEvent from "@/models/SiteEvent";
 import { formatWallClock } from "@/lib/events-datetime";
-import { events as staticEvents, type Event as StaticEvent } from "@/data/events";
+import {
+  events as staticEvents,
+  type Event as StaticEvent,
+  type ProgramSlot,
+  type Speaker,
+} from "@/data/events";
 
 /** Forme consommée par les pages, identique à l'ancienne structure statique. */
 export type PublicEvent = StaticEvent;
@@ -29,6 +34,7 @@ type EventDoc = {
   location: string;
   price?: string;
   shortDescription?: string;
+  aboutHeadline?: string;
   description: string;
   image: string;
   paymentUrl?: string;
@@ -39,6 +45,9 @@ type EventDoc = {
   highlights?: string[];
   audiencePoints?: string[];
   isPreview?: boolean;
+  program?: ProgramSlot[];
+  speakers?: Speaker[];
+  isDateConfirmed?: boolean;
 };
 
 /**
@@ -59,6 +68,7 @@ function toPublicEvent(doc: EventDoc): PublicEvent {
     location: doc.location,
     price: doc.price || "À confirmer",
     shortDescription: doc.shortDescription || undefined,
+    aboutHeadline: doc.aboutHeadline || undefined,
     description: doc.description,
     image: doc.image,
     paymentUrl: doc.paymentUrl || undefined,
@@ -71,6 +81,11 @@ function toPublicEvent(doc: EventDoc): PublicEvent {
     highlights: doc.highlights?.length ? doc.highlights : undefined,
     audiencePoints: doc.audiencePoints?.length ? doc.audiencePoints : undefined,
     isPreview: doc.isPreview || undefined,
+    // Les listes vides repartent en undefined : la fiche teste leur
+    // présence pour décider d'afficher ou non la section.
+    program: doc.program?.length ? doc.program : undefined,
+    speakers: doc.speakers?.length ? doc.speakers : undefined,
+    isDateConfirmed: doc.isDateConfirmed || undefined,
   };
 }
 

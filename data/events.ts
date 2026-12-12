@@ -10,6 +10,8 @@ export type Event = {
   location: string;
   price: string;
   shortDescription?: string;
+  /** Accroche de la section « À propos », propre à l'événement. */
+  aboutHeadline?: string;
   description: string;
   image: string;
 
@@ -28,6 +30,37 @@ export type Event = {
 
   // Programmation prévisionnelle
   isPreview?: boolean;
+
+  /**
+   * Programme horaire et intervenants, saisis en administration.
+   *
+   * Absents tant qu'ils ne sont pas connus : la fiche masque alors
+   * les sections correspondantes plutôt que d'afficher des horaires
+   * ou des noms d'exemple.
+   */
+  program?: ProgramSlot[];
+  speakers?: Speaker[];
+
+  /**
+   * La date et l'heure sont arrêtées.
+   *
+   * Tant que c'est faux, startDate ne sert qu'au tri et la fiche
+   * n'offre ni ajout au calendrier ni .ics.
+   */
+  isDateConfirmed?: boolean;
+};
+
+/** Une ligne du programme : une heure et ce qui se passe. */
+export type ProgramSlot = {
+  time: string;
+  label: string;
+};
+
+/** Un intervenant dont la participation est confirmée. */
+export type Speaker = {
+  name: string;
+  role?: string;
+  image?: string;
 };
 
 
