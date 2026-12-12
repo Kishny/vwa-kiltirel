@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { TIKTOK_URL } from "@/lib/seo";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -219,6 +220,22 @@ export default function Footer() {
                     className="relative z-10 opacity-80 transition-all duration-300 group-hover:opacity-100 hover:scale-110"
                   />
                 </a>
+                <a
+                  href={TIKTOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative inline-block"
+                  aria-label="TikTok"
+                >
+                  <div className="absolute inset-0 rounded-full bg-vwa-accent/20 blur-md opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <Image
+                    src="/icons/tiktok.png"
+                    width={24}
+                    height={24}
+                    alt="TikTok"
+                    className="relative z-10 opacity-80 transition-all duration-300 group-hover:opacity-100 hover:scale-110"
+                  />
+                </a>
               </div>
             </div>
           </div>
@@ -341,6 +358,21 @@ export default function Footer() {
                   width={22}
                   height={22}
                   alt="Facebook"
+                  className="opacity-70 transition-all duration-300 group-hover:opacity-100 hover:scale-110"
+                />
+              </a>
+              <a
+                href={TIKTOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative inline-block"
+                aria-label="TikTok"
+              >
+                <Image
+                  src="/icons/tiktok.png"
+                  width={22}
+                  height={22}
+                  alt="TikTok"
                   className="opacity-70 transition-all duration-300 group-hover:opacity-100 hover:scale-110"
                 />
               </a>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display } from "next/font/google";
 import ContactPageClient from "@/components/contact/ContactPageClient";
 import { CONTACTS } from "@/lib/contacts";
+import { SOCIAL_PROFILES } from "@/lib/seo";
 
 // ============================================
 // MÉTADONNÉES SEO COMPLÈTES
@@ -148,10 +149,8 @@ function generateLocalBusinessSchema() {
       opens: "09:00",
       closes: "18:00",
     },
-    sameAs: [
-      "https://www.facebook.com/vwakiltirel",
-      "https://www.instagram.com/vwa_kiltirel",
-    ],
+    // Mêmes profils que partout ailleurs : voir lib/seo.ts.
+    sameAs: SOCIAL_PROFILES,
   };
 }
 

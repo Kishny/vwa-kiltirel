@@ -36,8 +36,18 @@ export const ORG_ADDRESS = {
 export const SOCIAL_PROFILES = [
   "https://www.instagram.com/vwakiltirel.asso/",
   "https://www.facebook.com/profile.php?id=61589580235561",
+  "https://www.tiktok.com/@association.vwa.ki",
   "https://www.helloasso.com/associations/vwa-kiltirel",
 ];
+
+/**
+ * Lien TikTok seul, pour les barres de réseaux sociaux.
+ *
+ * Il vit ici, à côté des autres profils : deux copies d'une même
+ * adresse finissent toujours par diverger, ce qui était déjà arrivé
+ * entre ce fichier et le balisage de /association et /contact.
+ */
+export const TIKTOK_URL = "https://www.tiktok.com/@association.vwa.ki";
 
 /**
  * Transforme un chemin interne ("/images/x.png") en URL absolue.

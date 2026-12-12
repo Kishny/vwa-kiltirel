@@ -4,6 +4,7 @@ import AssociationPageClient, {
   type ProjetCard,
 } from "@/components/association/AssociationPageClient";
 import { CONTACTS } from "@/lib/contacts";
+import { SOCIAL_PROFILES } from "@/lib/seo";
 import { getPublicEvents } from "@/lib/events-repository";
 
 /**
@@ -174,11 +175,13 @@ function generateOrganizationSchema() {
       email: CONTACTS.contact,
       availableLanguage: ["French"],
     },
-    sameAs: [
-      "https://www.facebook.com/vwakiltirel",
-      "https://www.instagram.com/vwa_kiltirel",
-      "https://www.linkedin.com/company/vwa-kiltirel",
-    ],
+    // Les profils viennent de lib/seo.ts. Cette page en déclarait
+    // trois autres, écrits à la main : un Facebook et un Instagram
+    // aux pseudonymes différents des vrais comptes, et un LinkedIn
+    // qui n'existe pas. Annoncer à Google deux jeux de profils
+    // contradictoires pour la même association dessert exactement ce
+    // que sameAs sert à construire.
+    sameAs: SOCIAL_PROFILES,
     founder: [
       {
         "@type": "Person",
