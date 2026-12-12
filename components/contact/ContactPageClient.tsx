@@ -205,7 +205,7 @@ export default function ContactPageClient({
             alt="Membres de l'association en discussion lors d'une rencontre"
             fill
             priority
-            sizes="100vw"
+            sizes="(min-width: 1024px) 62vw, 100vw"
             className="object-cover object-[55%_top]"
           />
         </div>

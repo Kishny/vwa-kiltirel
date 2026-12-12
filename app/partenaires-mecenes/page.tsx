@@ -258,7 +258,7 @@ export default async function PartenairesMecenesPage() {
                 fill
                 priority
                 className="object-cover object-[60%_center]"
-                sizes="100vw"
+                sizes="(min-width: 1024px) 60vw, 100vw"
               />
             </div>
             {/* Dégradé plutôt qu'un voile uni : le texte garde son

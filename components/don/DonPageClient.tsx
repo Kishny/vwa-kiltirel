@@ -114,7 +114,7 @@ export default function DonPageClient({ projets }: { projets: PublicEvent[] }) {
             alt="Transmission d'un savoir-faire entre une aînée et un enfant"
             fill
             priority
-            sizes="100vw"
+            sizes="(max-width: 639px) 1px, 100vw"
             className="hidden object-cover object-[65%_center] sm:block"
           />
           <Image
@@ -122,7 +122,7 @@ export default function DonPageClient({ projets }: { projets: PublicEvent[] }) {
             alt="Transmission d'un savoir-faire entre une aînée et un enfant"
             fill
             priority
-            sizes="100vw"
+            sizes="(min-width: 640px) 1px, 100vw"
             className="object-cover object-[60%_center] sm:hidden"
           />
         </div>
@@ -457,14 +457,14 @@ export default function DonPageClient({ projets }: { projets: PublicEvent[] }) {
               src="/images/don/mensuel-banniere.webp"
               alt=""
               fill
-              sizes="(max-width: 1024px) 100vw, 1152px"
+              sizes="(max-width: 639px) 1px, (min-width: 1152px) 1152px, 100vw"
               className="hidden object-cover object-left sm:block"
             />
             <Image
               src="/images/don/mensuel-mobile.webp"
               alt=""
               fill
-              sizes="100vw"
+              sizes="(min-width: 640px) 1px, 100vw"
               className="object-cover object-center sm:hidden"
             />
           </div>

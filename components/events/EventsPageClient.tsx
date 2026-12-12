@@ -352,7 +352,7 @@ export default function EventsPageClient({
             alt="Danseuse en costume créole et musiciens lors d'un événement de l'association"
             fill
             priority
-            sizes="100vw"
+            sizes="(min-width: 1024px) 56vw, 100vw"
             className="object-cover object-[55%_top]"
           />
         </div>

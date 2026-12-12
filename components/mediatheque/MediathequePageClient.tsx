@@ -156,7 +156,7 @@ export default function MediathequePageClient({
             alt={HERO_IMAGES[0].alt}
             fill
             priority
-            sizes="100vw"
+            sizes="(min-width: 1024px) 1px, 100vw"
             className="object-cover object-[60%_top]"
           />
         </div>
@@ -598,7 +598,7 @@ export default function MediathequePageClient({
                 src="/images/mediatheque/medias/contribution-memoire.webp"
                 alt=""
                 fill
-                sizes="100vw"
+                sizes="(min-width: 1152px) 1152px, 100vw"
                 className="object-cover object-center"
               />
             </div>

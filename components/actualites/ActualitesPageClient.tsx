@@ -192,7 +192,7 @@ export default function ActualitesPageClient({ posts }: { posts: Post[] }) {
             alt="Deux membres de l'association en pleine discussion lors d'un entretien"
             fill
             priority
-            sizes="100vw"
+            sizes="(min-width: 1024px) 58vw, 100vw"
             className="object-cover object-[60%_top]"
           />
         </div>

@@ -189,13 +189,22 @@ export default function FicheEvenementClient({
           />
         </div>
 
+        {/* Deux cadrages du même héros : panoramique au-delà de
+            640 px, portrait en dessous.
+
+            Chaque variante déclare dans `sizes` la largeur
+            qu'elle occupe VRAIMENT, soit 1 px quand son point de
+            rupture la masque. Avec « 100vw » des deux côtés, le
+            navigateur téléchargeait l'image pleine largeur même
+            invisible — c'est ce que Next signalait en
+            développement. */}
         <div className="absolute inset-0">
           <Image
             src={visuels?.hero ?? event.image}
             alt=""
             fill
             priority
-            sizes="100vw"
+            sizes="(max-width: 639px) 1px, 100vw"
             className="hidden object-cover object-[70%_center] sm:block"
           />
           <Image
@@ -203,7 +212,7 @@ export default function FicheEvenementClient({
             alt=""
             fill
             priority
-            sizes="100vw"
+            sizes="(min-width: 640px) 1px, 100vw"
             className="object-cover object-center sm:hidden"
           />
         </div>
