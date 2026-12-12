@@ -2,10 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
 import type { Post, PostBlock } from "@/data/posts";
-import { ArrowLeft, CalendarDays, Clock, ArrowRight, Share2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
 import ShareBar from "./ShareBar";
 
 type Props = { post: Post };
@@ -78,15 +76,6 @@ function RenderBlocks({ blocks }: { blocks: PostBlock[] }) {
   );
 }
 
-const SectionWrapper = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.2 });
-  return (
-    <motion.div ref={ref} initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay }}>
-      {children}
-    </motion.div>
-  );
-};
 
 export default function ArticlePageClient({ post }: Props) {
   // Trouver article précédent/suivant pour la navigation (optionnel, basé sur posts triés)

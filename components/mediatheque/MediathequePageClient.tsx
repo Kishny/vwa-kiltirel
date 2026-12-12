@@ -239,6 +239,7 @@ export default function MediathequePageClient({
                         alt=""
                         fill
                         sizes="(min-width: 1280px) 16vw, (min-width: 640px) 45vw, 90vw"
+                        style={u.cadrage ? { objectPosition: u.cadrage } : undefined}
                         className="object-cover transition duration-500 group-hover:scale-105"
                       />
                     </span>

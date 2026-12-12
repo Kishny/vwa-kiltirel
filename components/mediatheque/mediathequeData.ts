@@ -47,6 +47,12 @@ export type Univers = {
   icon: LucideIcon;
   /** Vrai dès qu'un média réel existe dans cet univers. */
   disponible: boolean;
+  /**
+   * object-position de la vignette, quand le centrage par défaut
+   * coupe mal. Les tuiles sont en 16/9 : une photo verticale y perd
+   * le haut et le bas, et c'est souvent la tête qui part.
+   */
+  cadrage?: string;
 };
 
 export const UNIVERS: Univers[] = [
@@ -87,6 +93,9 @@ export const UNIVERS: Univers[] = [
     label: "Mémoires & témoignages",
     description: "Récits de vie, archives orales et transmission.",
     image: "/images/mediatheque/univers/memoires-temoignages.webp",
+    // Photo verticale (430 x 481) dans une tuile 16/9 : centrée, le
+    // chapeau de l'aîné était coupé.
+    cadrage: "50% 22%",
     icon: Mic,
     disponible: false,
   },

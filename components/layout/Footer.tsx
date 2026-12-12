@@ -187,12 +187,12 @@ export default function Footer() {
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-vwa-accent/80">
                 Suivez-nous
               </p>
-              <div className="flex gap-4">
+              <div className="flex gap-6">
                 <a
                   href="https://www.instagram.com/vwakiltirel.asso/?hl=fr"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative inline-block"
+                  className="group relative -m-3 inline-flex items-center justify-center p-3"
                   aria-label="Instagram"
                 >
                   <div className="absolute inset-0 rounded-full bg-vwa-accent/20 blur-md opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -208,7 +208,7 @@ export default function Footer() {
                   href="https://www.facebook.com/profile.php?id=61589580235561"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative inline-block"
+                  className="group relative -m-3 inline-flex items-center justify-center p-3"
                   aria-label="Facebook"
                 >
                   <div className="absolute inset-0 rounded-full bg-vwa-accent/20 blur-md opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -224,7 +224,7 @@ export default function Footer() {
                   href={TIKTOK_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative inline-block"
+                  className="group relative -m-3 inline-flex items-center justify-center p-3"
                   aria-label="TikTok"
                 >
                   <div className="absolute inset-0 rounded-full bg-vwa-accent/20 blur-md opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -330,12 +330,12 @@ export default function Footer() {
             <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-vwa-accent/80">
               Suivez-nous
             </p>
-            <div className="flex flex-shrink-0 gap-4">
+            <div className="flex flex-shrink-0 gap-6">
               <a
                 href="https://www.instagram.com/vwakiltirel.asso/?hl=fr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative inline-block"
+                className="group relative -m-3 inline-flex items-center justify-center p-3"
                 aria-label="Instagram"
               >
                 <Image
@@ -350,7 +350,7 @@ export default function Footer() {
                 href="https://www.facebook.com/profile.php?id=61589580235561"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative inline-block"
+                className="group relative -m-3 inline-flex items-center justify-center p-3"
                 aria-label="Facebook"
               >
                 <Image
@@ -365,7 +365,7 @@ export default function Footer() {
                 href={TIKTOK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative inline-block"
+                className="group relative -m-3 inline-flex items-center justify-center p-3"
                 aria-label="TikTok"
               >
                 <Image
@@ -386,16 +386,19 @@ export default function Footer() {
               © {new Date().getFullYear()} Vwa Kiltirèl — Tous droits réservés.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+              {/* py-2 : ces deux liens ne faisaient que 15 px de
+                  haut, trop peu pour être visés au doigt. Le texte
+                  ne bouge pas, seule la zone sensible grandit. */}
               <Link
                 href="/mentions-legales"
-                className="transition-colors hover:text-vwa-accent"
+                className="-my-2 py-2 transition-colors hover:text-vwa-accent"
               >
                 Mentions légales
               </Link>
               <span className="text-vwa-background/30">•</span>
               <Link
                 href="/rgpd"
-                className="transition-colors hover:text-vwa-accent"
+                className="-my-2 py-2 transition-colors hover:text-vwa-accent"
               >
                 RGPD
               </Link>

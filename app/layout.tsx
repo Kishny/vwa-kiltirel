@@ -117,11 +117,17 @@ export default function RootLayout({
                connaître le rendu, c'était aussi une invitation à se
                tromper. */
             <div
+              /* overflow-hidden : le filigrane tourne lentement, et un
+                 carré de 412 px incliné dépasse par moments la largeur
+                 de l'écran. Le débordement était déjà rattrapé par
+                 <html>, mais la page se déclarait plus large que la
+                 fenêtre pendant la rotation. */
               className="
                 pointer-events-none
                 fixed inset-0
                 -z-10
                 flex items-center justify-center
+                overflow-hidden
               "
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

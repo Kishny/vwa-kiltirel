@@ -193,7 +193,7 @@ export default function AidePage() {
                             </span>
                             <Link
                                 href="/contact"
-                                className="mt-1 inline-flex items-center gap-1 rounded-full bg-vwa-background text-vwa-dark px-3 py-1 text-[11px] font-semibold shadow-sm hover:bg-vwa-background/90 transition"
+                                className="mt-1 inline-flex items-center gap-1 rounded-full bg-vwa-background text-vwa-dark px-3.5 py-2.5 text-[11px] font-semibold shadow-sm hover:bg-vwa-background/90 transition"
                             >
                                 Écrire à l’équipe
                                 <span aria-hidden>↗</span>

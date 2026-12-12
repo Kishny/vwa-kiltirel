@@ -110,7 +110,8 @@ function ArticleCard({ post, dense = false }: { post: Post; dense?: boolean }) {
           <Link
             href={`/actualites/${post.slug}`}
             aria-label={`Lire : ${post.title}`}
-            className="ml-auto flex h-8 w-8 items-center justify-center rounded-full border border-[#DB9509]/50 text-[#A8661F] transition group-hover:bg-[#DB9509] group-hover:text-white"
+            // h-10 : 32 px etait trop petit pour etre vise au doigt.
+            className="ml-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#DB9509]/50 text-[#A8661F] transition group-hover:bg-[#DB9509] group-hover:text-white"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -370,7 +371,7 @@ export default function ActualitesPageClient({ posts }: { posts: Post[] }) {
                   type="button"
                   onClick={() => setVue(v)}
                   aria-pressed={vue === v}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition ${
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-medium transition ${
                     vue === v
                       ? "bg-[#B64B08] text-white"
                       : "border border-vwa-dark/12 bg-white text-vwa-dark/75 hover:border-[#B64B08]/40"
@@ -396,7 +397,7 @@ export default function ActualitesPageClient({ posts }: { posts: Post[] }) {
               type="button"
               onClick={() => setRubrique("")}
               aria-pressed={rubrique === ""}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition ${
                 rubrique === ""
                   ? "bg-[#B64B08] text-white"
                   : "border border-vwa-dark/12 bg-white text-vwa-dark/75 hover:border-[#B64B08]/40"
@@ -413,7 +414,7 @@ export default function ActualitesPageClient({ posts }: { posts: Post[] }) {
                   type="button"
                   onClick={() => setRubrique(rubrique === nom ? "" : nom)}
                   aria-pressed={rubrique === nom}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition ${
                     rubrique === nom
                       ? "bg-[#B64B08] text-white"
                       : "border border-vwa-dark/12 bg-white text-vwa-dark/75 hover:border-[#B64B08]/40"
@@ -460,7 +461,7 @@ export default function ActualitesPageClient({ posts }: { posts: Post[] }) {
               type="button"
               onClick={reset}
               disabled={!filtresActifs}
-              className="ml-auto inline-flex items-center gap-2 rounded-full border border-vwa-dark/12 bg-white px-4 py-2 text-sm font-medium text-vwa-dark/75 transition enabled:hover:border-[#B64B08]/40 disabled:cursor-default disabled:opacity-45"
+              className="ml-auto inline-flex items-center gap-2 rounded-full border border-vwa-dark/12 bg-white px-4 py-2.5 text-sm font-medium text-vwa-dark/75 transition enabled:hover:border-[#B64B08]/40 disabled:cursor-default disabled:opacity-45"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               Réinitialiser les filtres

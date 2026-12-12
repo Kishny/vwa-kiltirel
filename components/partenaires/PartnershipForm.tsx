@@ -256,7 +256,7 @@ export default function PartnershipForm({
                 type="button"
                 onClick={() => goToStep(index)}
                 aria-current={isCurrent ? "step" : undefined}
-                className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`flex items-center gap-2 rounded-full px-3.5 py-2.5 text-xs font-medium transition ${
                   isCurrent
                     ? "bg-vwa-primary text-white"
                     : isDone

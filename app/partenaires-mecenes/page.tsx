@@ -318,7 +318,7 @@ export default async function PartenairesMecenesPage() {
                 Devenir mécène
               </Link>
               <Link
-                href="#notre-vision"
+                href="#nos-engagements"
                 className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-medium text-white/90 transition hover:border-white/60 hover:text-white"
               >
                 Découvrir nos engagements
@@ -328,7 +328,13 @@ export default async function PartenairesMecenesPage() {
         </section>
 
         {/* ==================== 2. VALEURS ==================== */}
-        <section className="border-y border-vwa-dark/8 bg-[#FDF6EA] py-5">
+        {/* L'ancre est la cible du bouton « Découvrir nos
+            engagements » du héros : ne pas la retirer sans corriger
+            ce lien. */}
+        <section
+          id="nos-engagements"
+          className="scroll-mt-24 border-y border-vwa-dark/8 bg-[#FDF6EA] py-5"
+        >
           <ul className="mx-auto flex w-full max-w-6xl flex-wrap justify-center gap-x-10 gap-y-4 px-4 sm:px-6 lg:justify-between">
             {[
               { icon: Landmark, titre: "Patrimoine", texte: "Valoriser nos cultures" },

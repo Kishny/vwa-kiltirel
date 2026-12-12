@@ -772,10 +772,9 @@ export default function FicheEvenementClient({
         </section>
       )}
 
-      {/* Lien de retour, hors maquette mais utile au clavier. */}
-      <div className="sr-only">
-        <Link href="/evenements">Retour à la liste des événements</Link>
-      </div>
+      {/* Pas de lien de retour caché ici : au clavier, il recevait le
+          focus sans rien montrer à l'écran. Le fil d'Ariane en haut
+          de page remplit déjà ce rôle, et il est visible. */}
     </div>
   );
 }
