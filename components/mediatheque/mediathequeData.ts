@@ -116,15 +116,23 @@ export const UNIVERS: Univers[] = [
  * idée de ce que contiendra la médiathèque. La section porte la
  * mention correspondante.
  */
+/**
+ * Mosaïque d'aperçu.
+ *
+ * Toutes les images sont en haute définition. Trois d'entre elles
+ * étaient auparavant des découpes de planche de 108 à 114 pixels de
+ * large, affichées en 340 : elles apparaissaient floues. Ne pas
+ * réintroduire ici une image de moins de 700 pixels de large.
+ */
 export const MOSAIQUE = [
   { src: "/images/mediatheque/galerie/musiciens.webp", alt: "Trois musiciens jouant du tambour en plein air" },
   { src: "/images/mediatheque/galerie/jeune-percussionniste.webp", alt: "Jeune garçon jouant des percussions" },
-  { src: "/images/mediatheque/galerie/portrait-ainee.webp", alt: "Portrait d'une aînée en tenue traditionnelle" },
+  { src: "/images/mediatheque/galerie/collecte-temoignage.webp", alt: "Recueil du témoignage d'un aîné, carnet à la main" },
   { src: "/images/mediatheque/galerie/gastronomie.webp", alt: "Plat créole présenté dans un bol en bois" },
   { src: "/images/mediatheque/galerie/danse-creole.webp", alt: "Danseuse en robe madras" },
   { src: "/images/mediatheque/galerie/sculpture.webp", alt: "Sculpture en bois sur fond de tissu" },
-  { src: "/images/mediatheque/galerie/coucher-soleil.webp", alt: "Coucher de soleil sur des palmiers" },
-  { src: "/images/mediatheque/galerie/plage-barques.webp", alt: "Barques colorées sur une plage" },
+  { src: "/images/mediatheque/galerie/archives-photos.webp", alt: "Photographies anciennes et carnets posés sur une table" },
+  { src: "/images/mediatheque/galerie/rencontre-partage.webp", alt: "Plusieurs générations réunies autour d'une table" },
 ];
 
 /** Photos du hero, assemblées en diagonale comme le demande le pack. */

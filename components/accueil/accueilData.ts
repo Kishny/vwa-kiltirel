@@ -93,8 +93,8 @@ export const APERCU_MEDIATHEQUE: ApercuMediatheque[] = [
     alt: "Sculpture en bois posée sur un tissu aux motifs traditionnels",
   },
   {
-    src: "/images/mediatheque/galerie/portrait-ainee.webp",
-    alt: "Portrait d'une aînée en tenue traditionnelle",
+    src: "/images/mediatheque/galerie/collecte-temoignage.webp",
+    alt: "Recueil du témoignage d'un aîné, carnet à la main",
   },
 ];
 
