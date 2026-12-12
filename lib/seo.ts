@@ -37,7 +37,7 @@ export const SOCIAL_PROFILES = [
   "https://www.instagram.com/vwakiltirel.asso/",
   "https://www.facebook.com/profile.php?id=61589580235561",
   "https://www.tiktok.com/@association.vwa.ki",
-  "https://www.linkedin.com/in/association-vwa-kiltirel-1619a3455/",
+  "https://www.linkedin.com/company/147102682/",
   "https://www.helloasso.com/associations/vwa-kiltirel",
 ];
 
@@ -51,15 +51,22 @@ export const SOCIAL_PROFILES = [
 export const TIKTOK_URL = "https://www.tiktok.com/@association.vwa.ki";
 
 /**
- * Profil LinkedIn de l'association.
+ * Page d'entreprise LinkedIn de l'association.
  *
- * C'est une adresse en /in/, donc un profil et non une page
- * d'entreprise (/company/). Le jour où le bureau crée une vraie page
- * d'organisation, remplacer cette ligne suffit : c'est la seule
- * copie de l'adresse dans tout le site.
+ * Adresse par numéro : elle est publique, permanente, et LinkedIn
+ * la redirige vers l'adresse personnalisée si la page en reçoit une.
+ * Ne jamais mettre ici une adresse d'administration (celles qui
+ * contiennent /admin/) : un visiteur y tomberait sur une page de
+ * connexion.
+ *
+ * Le profil personnel /in/association-vwa-kiltirel-1619a3455 qui
+ * figurait ici a été remplacé : pour une organisation, le balisage
+ * sameAs attend une page d'entreprise, et deux profils LinkedIn pour
+ * une même entité brouillent le rattachement.
+ *
+ * C'est la seule copie de l'adresse dans tout le site.
  */
-export const LINKEDIN_URL =
-  "https://www.linkedin.com/in/association-vwa-kiltirel-1619a3455/";
+export const LINKEDIN_URL = "https://www.linkedin.com/company/147102682/";
 
 /**
  * Transforme un chemin interne ("/images/x.png") en URL absolue.
