@@ -37,6 +37,7 @@ export const SOCIAL_PROFILES = [
   "https://www.instagram.com/vwakiltirel.asso/",
   "https://www.facebook.com/profile.php?id=61589580235561",
   "https://www.tiktok.com/@association.vwa.ki",
+  "https://www.linkedin.com/in/association-vwa-kiltirel-1619a3455/",
   "https://www.helloasso.com/associations/vwa-kiltirel",
 ];
 
@@ -48,6 +49,17 @@ export const SOCIAL_PROFILES = [
  * entre ce fichier et le balisage de /association et /contact.
  */
 export const TIKTOK_URL = "https://www.tiktok.com/@association.vwa.ki";
+
+/**
+ * Profil LinkedIn de l'association.
+ *
+ * C'est une adresse en /in/, donc un profil et non une page
+ * d'entreprise (/company/). Le jour où le bureau crée une vraie page
+ * d'organisation, remplacer cette ligne suffit : c'est la seule
+ * copie de l'adresse dans tout le site.
+ */
+export const LINKEDIN_URL =
+  "https://www.linkedin.com/in/association-vwa-kiltirel-1619a3455/";
 
 /**
  * Transforme un chemin interne ("/images/x.png") en URL absolue.
